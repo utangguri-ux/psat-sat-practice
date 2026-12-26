@@ -223,7 +223,7 @@ const TB=[
  {one:'store',many:'stores',names:['Store 1','Store 2','Store 3','Store 4'],m:'weekly online orders',lo:90,hi:900,
   say:v=>`${f0(v)} weekly online orders`,sh:f0,more:'more weekly online orders',most:'the most weekly online orders',least:'the fewest weekly online orders',du:v=>`${f0(v)} orders`}];
 const distinct=a=>new Set(a).size===a.length;
-let _kT;for(let i=0;i<500;i++){if(i===72){_kT=rnd;rnd=mk(880202)}if(i===144)rnd=mk(880212);if(i===216)rnd=mk(880222);const t=TB[i%TB.length],ents=shuf(t.names).slice(0,i%3===2?4:3);
+let _kT;for(let i=0;i<1500;i++){if(i===72){_kT=rnd;rnd=mk(880202)}if(i===144)rnd=mk(880212);if(i===216)rnd=mk(880222);if(i===500)rnd=mk(880232);const t=TB[i%TB.length],ents=shuf(t.names).slice(0,i%3===2?4:3);
  if(i%2===0){
   let v;do{v=ents.map(()=>ri(t.lo,t.hi))}while(!distinct(v));
   const k=v.indexOf(Math.max(...v)),lo=v.indexOf(Math.min(...v)),X=ents[k],oth=ents.map((e,j)=>j).filter(j=>j!==k),[a,b]=oth;
@@ -252,7 +252,7 @@ const SY=[{t:'bridge',nm:n=>`the ${n} Bridge`,v:'spans',sfx:'',u:'meters',cmp:'l
  {t:'dam',nm:n=>`the ${n} Dam`,v:'is',sfx:' tall',u:'meters',cmp:'taller',lo:40,hi:300}];
 const NM=['Halden','Morrow','Vesta','Corran','Lindell','Ashby','Pellam','Tarrow','Quillon','Brenna','Ostrow','Kesh','Marlow','Aldren','Fenwick','Rosk'];
 const RG=['the northern province of Arvel','the coastal region of Senna','the highlands of Doral','the valley of Imra','the eastern district of Calto','the river basin of Ludra'];
-for(let i=0;i<500;i++){if(i===72)rnd=mk(880303);if(i===144)rnd=mk(880313);if(i===216)rnd=mk(880323);const s=SY[i%SY.length],[n1,n2]=shuf(NM).slice(0,2),[r1,r2]=shuf(RG).slice(0,2);let v1=ri(s.lo,s.hi),v2=ri(s.lo,s.hi);if(Math.abs(v1-v2)<10)continue;
+for(let i=0;i<1500;i++){if(i===72)rnd=mk(880303);if(i===144)rnd=mk(880313);if(i===216)rnd=mk(880323);if(i===500)rnd=mk(880333);const s=SY[i%SY.length],[n1,n2]=shuf(NM).slice(0,2),[r1,r2]=shuf(RG).slice(0,2);let v1=ri(s.lo,s.hi),v2=ri(s.lo,s.hi);if(Math.abs(v1-v2)<10)continue;
  const A1=s.nm(n1),A2=s.nm(n2),big=v1>v2?[A1,v1,r1]:[A2,v2,r2],sm=v1>v2?[A2,v2]:[A1,v1],d=big[1]-sm[1],m=v=>`${f0(v)} ${s.u}${s.sfx}`;
  const notes=`<ul><li>${cap(A1)} is located in ${r1}.</li><li>It ${s.v} ${m(v1)}.</li><li>${cap(A2)} is located in ${r2}.</li><li>It ${s.v} ${m(v2)}.</li></ul>`;
  const goal=i%2?`emphasize how much ${s.cmp} ${big[0]} is than ${sm[0]}`:`compare the two ${s.t}s`;

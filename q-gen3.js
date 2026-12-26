@@ -98,7 +98,7 @@ const pc=T.find(t=>t.id==='pctof'),mk0=pc.make;pc.make=function(){const r=mk0.ca
  return{q:`If ${r.p}% of a number is ${r.x}, what is ${m===2?'twice':'three times'} the number?`,a:[g(m*r.y)],e:`${r.p/100}·n = ${r.x} → n = ${r.y}. ${m===2?'2배':'3배'} = ${m*r.y}.`}};
 
 const out=[];
-T.forEach((t,ti)=>{const seen=new Set();let n=0;let last=0;for(let s=0;s<30000&&n<130&&s-last<3000;s++){rnd=mk(91000+1000*(ti+1)+s*7919);let r=null;try{r=t.make()}catch(e){r=null}
+T.forEach((t,ti)=>{const seen=new Set();let n=0;let last=0;for(let s=0;s<60000&&n<560&&s-last<3000;s++){rnd=mk(91000+1000*(ti+1)+s*7919);let r=null;try{r=t.make()}catch(e){r=null}
  if(!r)continue;const key=(r.p||'')+r.q;if(seen.has(key))continue;seen.add(key);n++;last=s;out.push(Object.assign({id:`g-${t.id}-${n}`,s:'m',d:t.d,lv:t.lv},r))}});
 window.QX=(window.QX||[]).concat(out);
 /* 마지막 정리: 템플릿끼리 완전히 같은 문제(지문·질문·보기 동일)는 하나만 남깁니다 */

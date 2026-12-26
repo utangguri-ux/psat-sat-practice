@@ -29,7 +29,7 @@ const AG=[
   pl:['The reports','The studies','The articles','The proposals','The surveys'],plm:['on the city\'s budget','about the new stadium','on air quality','about the river cleanup','of the downtown area'],
   pr:{b:['available on the city\'s website.','expected to influence next year\'s budget.','based on data collected over five years.'],p:['released to the public in June.','discussed at length during the meeting.','reviewed by an independent panel.'],h:['drawn criticism from several council members.','received wide attention.','prompted a public debate.']}}];
 {const all=[];AG.forEach((g,gi)=>['b','p','h'].forEach(t=>g.pr[t].forEach(pr=>[0,1].forEach(pl=>(pl?g.pl:g.sg).forEach((h,hi)=>(pl?g.plm:g.sgm).forEach(m=>all.push([h,m,pr,t,pl])))))));
- shuf(all).slice(0,2000).forEach(([h,m,pr,t,pl],i)=>add(`g-sva-${i+1}`,{d:'S',lv:i%3?'both':'sat',p:`${h} ${m} ______ ${pr}`,q:'SE',c:VC[t][pl],a:0,
+ shuf(all).slice(0,2400).forEach(([h,m,pr,t,pl],i)=>add(`g-sva-${i+1}`,{d:'S',lv:i%3?'both':'sat',p:`${h} ${m} ______ ${pr}`,q:'SE',c:VC[t][pl],a:0,
   e:`주어의 핵심은 "${h}"(${pl?'복수':'단수'})입니다. 바로 앞의 "${m}"는 수식어이므로 동사의 수에 영향을 주지 않습니다. ${t==='p'?'과거':t==='h'?'현재완료':'현재'} → ${VC[t][pl][0]}.`}));}
 
 /* ---------- 대명사 (S) ---------- */
@@ -49,13 +49,14 @@ const LS=[['The farm stand sells','products',['tomatoes','sweet corn','fresh pea
  ['The festival will include','attractions',['live music','a parade','food trucks','a fireworks show','craft booths','dance performances']],
  ['The new park has','features',['a splash pad','walking trails','a dog run','picnic tables','a skate park','a community garden']],
  ['The course covers','subjects',['ancient history','world geography','basic economics','public speaking','media literacy','research methods']]];
-for(let i=0;i<500;i++){const [intro,cat,items]=LS[i%LS.length],[a,b,c,d]=shuf(items).slice(0,4),v=i%2;
+let _kLi;for(let i=0;i<1500;i++){if(i===500){_kLi=rnd;rnd=mk(44101)}const [intro,cat,items]=LS[i%LS.length],[a,b,c,d]=shuf(items).slice(0,4),v=i%2;
  if(v)add(`g-list-${i+1}`,{d:'S',lv:'both',p:`${intro} ${a}, ${b}, ______ and ${d}.`,q:'SE',c:[c+',',c,c+';',c+':'],a:0,e:'셋 이상을 나열할 때는 각 항목 뒤에 쉼표를 찍습니다: "A, B, C, and D." 세미콜론·콜론은 목록 항목 사이에 쓰지 않습니다.'});
  else add(`g-list-${i+1}`,{d:'S',lv:'both',p:`${intro} ${a}, ______ ${c}, and ${d}.`,q:'SE',c:[b+',',b,b+';',b+':'],a:0,e:'목록의 항목은 쉼표로 구분합니다: "A, B, C, and D." 빈칸 뒤에도 다음 항목이 이어지므로 쉼표가 필요합니다.'});}
-for(let i=0;i<400;i++){const [intro,cat,items]=LS[i%LS.length],[a,b,c]=shuf(items).slice(0,3),w=cat.split(' '),last=w.pop(),head=w.join(' ');
+if(_kLi)rnd=_kLi;let _kCo;for(let i=0;i<1200;i++){if(i===400){_kCo=rnd;rnd=mk(44102)}const [intro,cat,items]=LS[i%LS.length],[a,b,c]=shuf(items).slice(0,3),w=cat.split(' '),last=w.pop(),head=w.join(' ');
  add(`g-colon-${i+1}`,{d:'S',lv:i%2?'sat':'both',p:`${intro} three ${head?head+' ':''}______ ${a}, ${b}, and ${c}.`,q:'SE',c:[last+':',last+';',last+',',last],a:0,
   e:`앞부분("${intro} three ${cat}")은 완전한 독립절이고, 뒤에서 그 세 가지를 구체적으로 나열합니다 → 콜론. 세미콜론 뒤에는 독립절이 와야 하고, 쉼표나 무부호는 목록을 제대로 소개하지 못합니다.`});}
 
+if(_kCo)rnd=_kCo;
 /* ---------- 시제 조합 (S) ---------- */
 const TS=['the Halden Museum','the city of Morrow','the Vesta Orchestra','the Corran Library','the Lindell Science Center','the town of Ashby','the Pellam Theater Company','Tarrow Hospital','the Quillon Botanical Garden','the Brenna Historical Society'];
 const TV=[['open','opens','opened','opened','a new wing'],['launch','launches','launched','launched','a free tutoring program'],['host','hosts','hosted','hosted','an international conference'],['build','builds','built','built','a community garden'],['add','adds','added','added','evening hours'],['begin','begins','began','begun','a series of public lectures'],['hire','hires','hired','hired','a new director'],['win','wins','won','won','a national award'],['receive','receives','received','received','a large grant'],['publish','publishes','published','published','a history of its first century']];
@@ -82,12 +83,13 @@ P.forEach(([a,b,r],i)=>{const w=a.split(' '),lw=w.pop(),head=w.join(' '),bw=b.sp
 /* ---------- 데이터 연결어 (E) ---------- */
 const DT=[['Town','population','of'],['Company','annual revenue','of'],['School','enrollment','at'],['Park','number of visitors','to'],['Museum','attendance','at'],['Farm','apple harvest','at'],['Library','number of books borrowed','from'],['Airport','number of passengers','at']];
 const DN=['Halden','Morrow','Vesta','Corran','Lindell','Ashby','Pellam','Tarrow','Quillon','Brenna','Ostrow','Kesh','Marlow','Aldren','Fenwick','Rosk'];
-for(let i=0;i<900;i++){const [T,m,pp]=DT[i%DT.length],[n1,n2]=shuf(DN).slice(0,2),A=`${n1} ${T}`,Bn=`${n2} ${T}`,p=ri(3,45),q=ri(3,45),y1=ri(2010,2016),y2=y1+ri(3,7),same=i%2===0,up1=rnd()<.5,up2=same?up1:!up1;
+let _kDt;for(let i=0;i<3000;i++){if(i===900){_kDt=rnd;rnd=mk(44103)}const [T,m,pp]=DT[i%DT.length],[n1,n2]=shuf(DN).slice(0,2),A=`${n1} ${T}`,Bn=`${n2} ${T}`,p=ri(3,45),q=ri(3,45),y1=ri(2010,2016),y2=y1+ri(3,7),same=i%2===0,up1=rnd()<.5,up2=same?up1:!up1;
  const v=u=>u?'rose':'fell';
  const right=same?'Similarly,':'In contrast,',o=[right,same?'In contrast,':'Similarly,','For example,','As a result,'];
  add(`g-dtr-${i+1}`,{d:'E',lv:i%3===0?'sat':'both',p:`Between ${y1} and ${y2}, the ${m} ${pp} ${A} ${v(up1)} by ${p} percent. ______ the ${m} ${pp} ${Bn} ${v(up2)} by ${q} percent over the same period.`,q:'T',c:o,a:0,
   e:same?`두 대상이 같은 방향으로(${v(up1)}) 변했으므로 유사함을 나타내는 Similarly. 한쪽이 다른 쪽의 예나 결과가 아닙니다.`:`한쪽은 ${v(up1)}, 다른 쪽은 ${v(up2)} → 반대 방향이므로 대조의 In contrast.`});}
 
+if(_kDt)rnd=_kDt;
 /* ---------- 인물 노트 종합 (E) ---------- */
 const BP=[['architect','designed the city\'s first public library','the library\'s open reading rooms became a model for libraries across the region'],
  ['engineer','built a bridge designed to withstand strong earthquakes','engineers still study the bridge\'s design today'],
@@ -103,8 +105,8 @@ const BP=[['architect','designed the city\'s first public library','the library\
  ['marine biologist','mapped coral reefs in the Indian Ocean','the maps guided later efforts to protect the reefs']];
 const BN=['Elena Varga','Tomasz Brenner','Adaeze Nwosu','Kaito Ishii','Lucía Herrera','Pavel Dobrev','Nia Thompson','Arjun Mehta','Sigrid Holm','Omar Haddad','Mei-Ling Chou','Rafael Duarte','Ingrid Solberg','Kofi Mensah','Ana Lima','Yusuf Demir'];
 const BL=['Portugal','Ghana','Norway','Brazil','Japan','Turkey','Canada','India','Poland','Kenya','Chile','Vietnam'];
-{const an=s=>(/^[aeiou]/.test(s)?'an ':'a ')+s;let k=0;
- for(let i=0;i<900;i++){const nm=pick(BN),[pf,ac,im]=pick(BP),pl=pick(BL),y=ri(1850,1990),goal=i%3;
+let _kBi;{const an=s=>(/^[aeiou]/.test(s)?'an ':'a ')+s;let k=0;
+ for(let i=0;i<3000;i++){if(i===900){_kBi=rnd;rnd=mk(44104)}const nm=pick(BN),[pf,ac,im]=pick(BP),pl=pick(BL),y=ri(1850,1990),goal=i%3;
   const S={intro:`In ${y}, ${nm}, ${an(pf)} from ${pl}, ${ac}.`,when:`In ${y}, ${nm} ${ac}.`,who:`${nm} was ${an(pf)} from ${pl}.`,impact:`After ${nm} ${ac} in ${y}, ${im}.`,imp2:`${cap(im)}.`};
   const notes=`<ul><li>${nm} was ${an(pf)} from ${pl}.</li><li>In ${y}, ${nm} ${ac}.</li><li>${cap(im)}.</li></ul>`;
   let g,c,e;
@@ -113,6 +115,7 @@ const BL=['Portugal','Ghana','Norway','Brazil','Japan','Turkey','Canada','India'
   else{g=`identify ${nm}'s profession and country of origin`;c=[S.who,S.when,S.imp2,`${nm} ${ac}.`];e='목표는 직업과 출신 국가입니다. 그 두 가지를 담은 보기만 목표를 달성합니다.'}
   add(`g-bio-${++k}`,{d:'E',lv:goal===1?'sat':'both',p:`While researching a topic, a student has taken the following notes:${notes}`,q:`The student wants to ${g}. Which choice most effectively uses relevant information from the notes to accomplish this goal?`,c,a:0,e})}}
 
+if(_kBi)rnd=_kBi;
 /* ---------- 두 계열 선 그래프 (I) ---------- */
 function lines2(xs,A,Bv,nA,nB,ymax,step,ylab){const W=380,H=260,L=48,Bt=48,T=14,R=16,pw=W-L-R,ph=H-T-Bt,y=v=>T+ph*(1-v/ymax),x=i=>L+pw*(i+.5)/xs.length;let s='';
  for(let v=0;v<=ymax;v+=step)s+=`<line class="gr" x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
@@ -123,7 +126,7 @@ function lines2(xs,A,Bv,nA,nB,ymax,step,ylab){const W=380,H=260,L=48,Bt=48,T=14,
  s+=`<circle class="pt" cx="${L+10}" cy="${H-10}" r="4"/><text x="${L+20}" y="${H-6}">${esc(nA)}</text><rect x="${L+150}" y="${H-14}" width="8" height="8" fill="#e5542a"/><text x="${L+164}" y="${H-6}">${esc(nB)}</text>`;
  return `<svg class="fig" viewBox="0 0 ${W} ${H}" role="img" aria-label="Line graph. ${esc(nA)}: ${A.join(', ')}. ${esc(nB)}: ${Bv.join(', ')}.">${s}</svg>`}
 const L2=[['the number of students enrolled in two after-school programs','Students','Art Club','Coding Club'],['the number of visitors to two city museums (in thousands)','Visitors (thousands)','History Museum','Science Museum'],['the number of electric cars registered in two towns (in hundreds)','Cars (hundreds)','Town A','Town B'],['the number of nesting pairs of two seabird species on an island','Nesting pairs','Puffins','Terns'],['the amount of electricity generated by two power sources in a region (in gigawatt-hours)','Electricity (GWh)','Wind','Coal']];
-for(let i=0;i<400;i++){const [what,yl,nA,nB]=L2[i%L2.length],y0=ri(2014,2019),xs=[0,1,2,3,4].map(k=>y0+k),st=pick([5,10]);
+for(let i=0;i<1500;i++){if(i===400)rnd=mk(44105);const [what,yl,nA,nB]=L2[i%L2.length],y0=ri(2014,2019),xs=[0,1,2,3,4].map(k=>y0+k),st=pick([5,10]);
  let A=[ri(6,10)*st],Bv=[ri(1,4)*st];for(let k=1;k<5;k++){A.push(Math.max(st,A[k-1]+pick([-1,0,0,1])*st));Bv.push(Bv[k-1]+ri(1,3)*st)}
  if(Bv[4]<=A[4]||Bv[0]>=A[0])continue;let cross=-1;for(let k=1;k<5;k++)if(Bv[k]>A[k]&&Bv[k-1]<=A[k-1]){cross=k;break}if(cross<0)continue;
  const mx=Math.max(...A,...Bv)+st,gs=mx/(st*2)<=8?st*2:st*4,ymax=Math.ceil(mx/gs)*gs,fig=lines2(xs,A,Bv,nA,nB,ymax,gs,yl),sw=rnd()<.5;

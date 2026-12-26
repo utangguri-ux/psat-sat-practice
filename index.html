@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Leah's PSAT·SAT 연습실</title>
-<meta name="claude:search" content="A practice room for the digital PSAT and SAT with a bank of more than 20,000 questions. Students pick the test, section, length and timing, then answer Reading and Writing and Math questions with answer elimination, mark-for-review, a question navigator and a math reference sheet. Results show an estimated score, accuracy by skill domain and an explanation for every question. Similar to a Bluebook-style mock test or SAT prep quiz.">
+<meta name="claude:search" content="A practice room for the digital PSAT and SAT with a bank of more than 100,000 questions. Students pick the test, section, length and timing, then answer Reading and Writing and Math questions with answer elimination, mark-for-review, a question navigator and a math reference sheet. Results show an estimated score, accuracy by skill domain and an explanation for every question. Similar to a Bluebook-style mock test or SAT prep quiz.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;700&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -131,6 +131,8 @@ dialog::backdrop{background:#0008}
 <script src="q-gen2.js"></script>
 <script src="q-rwgen3.js"></script>
 <script src="q-rwgen4.js"></script>
+<script src="q-rwgen5.js"></script>
+<script src="q-gen4.js"></script>
 <script src="q-gen3.js"></script>
 <script>
 {
@@ -207,9 +209,11 @@ const num=v=>{v=String(v).trim().replace(/\s/g,'').replace('−','-');if(!v)retu
 const dp=v=>{const m=String(v).trim().match(/\.(\d+)$/);return m?m[1].length:0};
 const right=(q,v)=>v==null||v===''?null:q.c?v===q.a:q.a.some(k=>{const d=Math.abs(num(k)-num(v));return d<1e-6||(!Number.isInteger(num(k))&&dp(v)>=3&&d<1e-3)});
 const save=()=>hot?.snapshot(()=>S);
+/* 일부 그래프는 메모리를 아끼려고 데이터만 저장해 두었다가 화면에 띄울 때 그립니다 */
+const figs=h=>h.replace(/<span class="lfig" data-fig="(\w+)" data-a="([^"]*)"><\/span>/g,(m,k,a)=>{try{return window.FIGR[k](JSON.parse(a.replace(/&quot;/g,'"').replace(/&lt;/g,'<').replace(/&amp;/g,'&')))}catch(e){return ''}});
 
 const avail=(cfg,s)=>QS.filter(q=>q.s===s&&(cfg.exam==='sat'||q.lv==='both')).length;
-const howMany=(cfg,s)=>Math.min(avail(cfg,s),cfg.n==='short'?10:cfg.n==='module'?MOD[s]:1e9);
+const howMany=(cfg,s)=>Math.min(avail(cfg,s),cfg.n==='short'?10:cfg.n==='module'?MOD[s]:100);
 const isNum=t=>/^[$−\-]?[\d.,/√π ]+(%| cubic inches)?$/.test(t.replace(/<[^>]+>/g,''));
 const val=t=>{t=t.replace(/<[^>]+>/g,'').replace('−','-').replace(/[$%, a-z]/g,'');if(t.includes('/')){const[a,b]=t.split('/');return +a/+b}return parseFloat(t)};
 function perm(q){const o=[0,1,2,3];if(q.c.every(isNum)&&q.c.every(t=>!isNaN(val(t))&&!/[√π]/.test(t)))return o.sort((a,b)=>val(q.c[a])-val(q.c[b]));if(q.c.some(t=>/[√π]/.test(t)))return o;return shuffle(o)}
@@ -261,7 +265,7 @@ function home(){
   <div class="setup">
    <div class="row"><span class="lab">시험</span>${seg('exam','sat','SAT',c.exam)}${seg('exam','psat','PSAT 10 / NMSQT',c.exam)}</div>
    <div class="row"><span class="lab">과목</span>${seg('sec','both','전체',c.sec)}${seg('sec','rw','Reading &amp; Writing',c.sec)}${seg('sec','m','Math',c.sec)}</div>
-   <div class="row"><span class="lab">분량</span>${seg('n','short','과목당 10문제',c.n)}${seg('n','module','실전 1모듈 (R&amp;W 27 · Math 22)',c.n)}${seg('n','all','전체 문제',c.n)}</div>
+   <div class="row"><span class="lab">분량</span>${seg('n','short','과목당 10문제',c.n)}${seg('n','module','실전 1모듈 (R&amp;W 27 · Math 22)',c.n)}${seg('n','all','긴 연습 (과목당 100문제)',c.n)}</div>
    <div class="row"><span class="lab">시간</span>${seg('timed',true,'실전 시간 적용',c.timed)}${seg('timed',false,'시간 제한 없음',c.timed)}</div>
    <div class="row"><button class="go" id="start">시작하기 · ${total}문제${c.timed?` · ${mins}분`:''}</button></div>
   </div>
@@ -299,7 +303,7 @@ function test(){
   const ch=q.c?`<div class="ch">${ord(q.id).map((k,pos)=>`<div class="opt${xs.includes(k)?' x':''}"><button class="pick" data-k="${k}" aria-pressed="${v===k}"><b>${L[pos]}</b><span>${q.c[k]}</span></button><button class="strike" data-s="${k}" aria-label="${L[pos]} 지우기" title="보기 지우기">✕</button></div>`).join('')}</div>`
    :`<div class="gi"><label for="gi">답 입력 (분수 3/4, 소수, 음수 가능)</label><input id="gi" inputmode="text" autocomplete="off" maxlength="6" value="${esc(v??'')}"></div>`;
   app.innerHTML=`<div class="bar"><span class="t">${exam} · ${SEC[q.s]}</span>${S.cfg.timed?`<span class="clock${S.left<=300?' low':''}" id="clk">${fmt(S.left)}</span>`:''}${q.s==='m'?'<button id="refb">공식표</button>':''}<button id="quit">나가기</button></div>
-  <div class="qwrap${q.p?'':' solo'}">${q.p?`<div class="pass">${q.p}</div>`:''}
+  <div class="qwrap${q.p?'':' solo'}">${q.p?`<div class="pass">${figs(q.p)}</div>`:''}
   <div class="ask"><div class="qhead"><span class="num">${S.i+1}</span><button class="flag" id="flag" aria-pressed="${!!S.f[q.id]}">${S.f[q.id]?'● 표시됨':'○ 나중에 보기'}</button><span class="dom">${KO[q.d]}</span></div>
   <p class="stem">${q.q}</p>${ch}</div></div>
   <div class="foot"><div class="nav">${S.ids.map((id,k)=>`<button class="nb${S.ans[id]!=null&&S.ans[id]!==''?' a':''}${S.f[id]?' f':''}${k===S.i?' cur':''}" data-j="${k}" aria-label="${k+1}번">${k+1}</button>`).join('')}</div>
@@ -363,7 +367,7 @@ function result(filter){
    <div class="row" style="justify-content:space-between"><h2>문제별 해설</h2><div class="row">${wrong.length?`<button class="mv sub" id="retry">틀린 ${wrong.length}문제 다시 풀기</button>`:''}<button class="mv" id="again">새 연습</button></div></div>
    <div class="filt">${[['all','전체'],['wrong','틀린 문제'],['flag','표시한 문제']].map(f=>`<button class="seg" style="color:var(--ink);border-color:var(--line)" data-f="${f[0]}" aria-pressed="${filter===f[0]}">${f[1]}</button>`).join('')}</div>
    <div class="rev">${list.length?list.map(o=>`<details class="ri"${o.ok!==true&&filter!=='all'?' open':''}><summary><span class="mark ${o.ok===true?'o':o.ok===false?'w':'s'}">${o.ok===true?'✓':o.ok===false?'✕':'–'}</span><span><b>${o.k+1}.</b> ${SEC[o.q.s]} · ${KO[o.q.d]}<br><span class="note">내 답 ${show(o.q,o.v)} · 정답 ${o.q.c?let_(o.q,o.q.a):esc(o.q.a[0])}</span></span></summary>
-    <div class="body">${o.q.p?`<div class="ps">${o.q.p}</div>`:''}<p><b>${o.q.q}</b></p>${o.q.c?`<ol type="A">${ord(o.q.id).map(k=>[o.q.c[k],k]).map(([t,k])=>`<li style="${k===o.q.a?'color:var(--ok);font-weight:700':k===o.v?'color:var(--bad);text-decoration:line-through':''}">${t}</li>`).join('')}</ol>`:''}<div class="exp"><b>해설</b> ${o.q.e.replace(/\{([0-3])\}/g,(_,k)=>let_(o.q,+k))}</div></div></details>`).join(''):'<p class="note">해당하는 문제가 없어요.</p>'}</div>
+    <div class="body">${o.q.p?`<div class="ps">${figs(o.q.p)}</div>`:''}<p><b>${o.q.q}</b></p>${o.q.c?`<ol type="A">${ord(o.q.id).map(k=>[o.q.c[k],k]).map(([t,k])=>`<li style="${k===o.q.a?'color:var(--ok);font-weight:700':k===o.v?'color:var(--bad);text-decoration:line-through':''}">${t}</li>`).join('')}</ol>`:''}<div class="exp"><b>해설</b> ${o.q.e.replace(/\{([0-3])\}/g,(_,k)=>let_(o.q,+k))}</div></div></details>`).join(''):'<p class="note">해당하는 문제가 없어요.</p>'}</div>
   </div></section>`;
   app.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>result(b.dataset.f));
   document.getElementById('again').onclick=()=>{S=Object.assign(fresh(),{cfg:S.cfg});save();home();scrollTo(0,0)};

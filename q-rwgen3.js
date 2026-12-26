@@ -55,7 +55,7 @@ const TC=[
  {grp:'two rivers',names:['the Halden River','the Marlow River','the Kesh River','the Aldren River'],a:['Length (km)','length','greater length','shorter length',120,2400],b:['Average flow (cubic meters per second)','average flow','greater average flow','smaller average flow',40,3000]},
  {grp:'two telescopes',names:['the Vesta Telescope','the Brenna Telescope','the Pellam Telescope','the Ashby Telescope'],a:['Mirror diameter (meters)','mirror diameter','larger mirror','smaller mirror',2,12],b:['Elevation (meters)','elevation','higher elevation','lower elevation',200,4800]},
  {grp:'two bridges',names:['the Lindell Bridge','the Tarrow Bridge','the Quillon Bridge','the Fenwick Bridge'],a:['Length (meters)','length','greater length','shorter length',200,3000],b:['Year completed','year','','',1890,2020]}];
-let _kC;for(let i=0;i<700;i++){if(i===120){_kC=rnd;rnd=mk(660202)}if(i===200)rnd=mk(660212);const t=TC[i%TC.length],[X,Y]=shuf(t.names).slice(0,2);let a1=ri(t.a[4],t.a[5]),a2=ri(t.a[4],t.a[5]),b1=ri(t.b[4],t.b[5]),b2=ri(t.b[4],t.b[5]);
+let _kC;for(let i=0;i<2000;i++){if(i===120){_kC=rnd;rnd=mk(660202)}if(i===200)rnd=mk(660212);if(i===700)rnd=mk(660222);const t=TC[i%TC.length],[X,Y]=shuf(t.names).slice(0,2);let a1=ri(t.a[4],t.a[5]),a2=ri(t.a[4],t.a[5]),b1=ri(t.b[4],t.b[5]),b2=ri(t.b[4],t.b[5]);
  if(t.b[0].startsWith('Year')){if(Math.abs(b1-b2)<3||Math.abs(a1-a2)<10)continue}else if(Math.abs(a1-a2)<Math.max(2,(t.a[5]-t.a[4])/20)||Math.abs(b1-b2)<Math.max(2,(t.b[5]-t.b[4])/20))continue;
  if(t.b[3]==='lower price'||t.b[0].startsWith('Price')){b1=Math.round(b1/100)*100;b2=Math.round(b2/100)*100}
  const fa=v=>f0(v),fb=v=>t.b[0].startsWith('Year')?String(v):f0(v);
@@ -85,7 +85,7 @@ const SM=[
  {k:'plant',sg:'plants',names:['the dune lily','the cliff fern','the marsh aster','the salt grass','the rock rose','the sand verbena'],
   shared:[['is pollinated mainly by moths','are pollinated mainly by moths'],['grows only on coastal islands','grow only on coastal islands'],['blooms at night','bloom at night']],
   diff:[['reaches a height of about NUM centimeters',5,120]]}];
-for(let i=0;i<500;i++){if(i===96)rnd=mk(660303);if(i===160)rnd=mk(660313);const s=SM[i%SM.length],[n1,n2]=shuf(s.names).slice(0,2),sh=pick(s.shared),df=s.diff[0],v1=ri(df[1],df[2]),v2=ri(df[1],df[2]);if(v1===v2)continue;
+for(let i=0;i<1500;i++){if(i===96)rnd=mk(660303);if(i===160)rnd=mk(660313);if(i===500)rnd=mk(660323);const s=SM[i%SM.length],[n1,n2]=shuf(s.names).slice(0,2),sh=pick(s.shared),df=s.diff[0],v1=ri(df[1],df[2]),v2=ri(df[1],df[2]);if(v1===v2)continue;
  const D=(n,v)=>`${cap(n)} ${df[0].replace('NUM',f0(v))}.`;
  const notes=`<ul><li>${cap(n1)} ${sh[0]}.</li><li>${D(n1,v1).replace(/^./,c=>c)}</li><li>${cap(n2)} ${sh[0]}.</li><li>${D(n2,v2)}</li></ul>`.replace(`<li>${D(n1,v1)}</li>`,`<li>${D(n1,v1)}</li>`);
  const big=v1>v2?[n1,v1,n2,v2]:[n2,v2,n1,v1];

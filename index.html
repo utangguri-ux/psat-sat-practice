@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PSAT·SAT 연습실</title>
+<meta name="claude:search" content="A practice room for the digital PSAT and SAT. Students pick the test, section, length and timing, then answer Reading and Writing and Math questions with answer elimination, mark-for-review, a question navigator and a math reference sheet. Results show an estimated score, accuracy by skill domain and an explanation for every question. Similar to a Bluebook-style mock test or SAT prep quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;700&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1716);--ink:light-dark(#15202b,#e9efee);--mut:light-dark(#5a6670,#9fb0ad);
+--deep:light-dark(#0b4f4a,#0f3a37);--deep2:light-dark(#0e605a,#14504b);--on:#f4fbf9;
+--pen:#f6c343;--hit:#e5542a;--ok:light-dark(#137a4b,#4cc58a);--bad:light-dark(#c0392b,#ff7a66);
+--soft:light-dark(#eef5f3,#15221f);--line:light-dark(#d6e2df,#25352f);--card:light-dark(#ffffff,#121f1d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,"Noto Sans KR",sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,52px);font-weight:800}
+h2{font-size:clamp(24px,3vw,32px);font-weight:700}
+h3{font-size:18px;font-weight:700}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--deep);color:var(--on)}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero p{color:#cfe6e1;max-width:56ch;font-size:17px}
+.setup{background:var(--deep2);border-radius:16px;padding:20px;display:grid;gap:16px;margin-top:22px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lab{font-size:14px;color:#cfe6e1;width:100%;font-weight:600}
+.seg{min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid #5f9c95;background:transparent;color:var(--on)}
+.seg[aria-pressed=true]{background:var(--pen);border-color:var(--pen);color:#1d1a10;font-weight:700}
+.go{min-height:52px;padding:10px 28px;border-radius:12px;border:0;background:var(--pen);color:#1d1a10;font-weight:800;font-size:17px;font-family:Archivo,"Noto Sans KR",sans-serif}
+.go:hover{filter:brightness(1.05)}
+.ghost{min-height:44px;padding:8px 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--card)}
+.sheet{width:100%;height:auto;max-height:420px}
+.note{font-size:13px;color:var(--mut)}
+.top .note{color:#a9cbc5}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:24px}
+.info h3{margin-bottom:6px}.info p{margin:0;color:var(--mut)}
+.big{font-family:Archivo,sans-serif;font-weight:800;font-size:clamp(28px,4vw,40px);color:var(--deep);line-height:1}
+:root[data-theme=dark] .big{color:var(--pen)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .big{color:var(--pen)}}
+.hist{display:grid;gap:8px;margin-top:12px}
+.hrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:10px 14px;border-radius:10px;background:var(--soft)}
+/* test */
+.bar{position:sticky;top:0;z-index:5;background:var(--deep);color:var(--on);padding:10px max(3vw,16px);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.bar .t{font-family:Archivo,sans-serif;font-weight:700;flex:1 1 auto}
+.clock{font:700 20px Archivo,monospace;padding:4px 12px;border-radius:8px;background:#0006}
+.clock.low{background:var(--hit)}
+.bar button{min-height:40px;padding:6px 12px;border-radius:8px;border:1.5px solid #5f9c95;background:transparent;color:var(--on)}
+.qwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);max-width:1240px;margin:0 auto;min-height:calc(100vh - 140px)}
+.qwrap.solo{grid-template-columns:minmax(0,760px);justify-content:center}
+.pass{padding:28px max(3vw,16px);border-right:1px solid var(--line);font:17px/1.7 "Source Serif 4",Georgia,serif}
+.pass table{border-collapse:collapse;font:15px Inter,sans-serif;margin:8px 0}
+.pass td,.pass th{border:1px solid var(--line);padding:6px 12px;text-align:center}
+.ask{padding:28px max(3vw,16px)}
+.qhead{display:flex;align-items:center;gap:10px;margin-bottom:14px;padding-bottom:10px;border-bottom:2px dashed var(--line)}
+.num{background:var(--ink);color:var(--bg);font:700 15px Archivo,sans-serif;padding:4px 10px;border-radius:6px}
+.flag{min-height:40px;padding:6px 12px;border-radius:8px;border:1.5px solid var(--line);background:var(--card)}
+.flag[aria-pressed=true]{border-color:var(--hit);color:var(--hit);font-weight:700}
+.dom{margin-left:auto;font-size:13px;color:var(--mut)}
+.stem{font-size:17px;margin:0 0 16px}
+.ch{display:grid;gap:10px}
+.opt{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px;align-items:stretch}
+.pick{display:flex;gap:12px;align-items:center;text-align:left;min-height:52px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);grid-column:1/3}
+.pick b{flex:none;width:32px;height:32px;border-radius:50%;border:2px solid currentColor;display:grid;place-items:center;font:700 15px Archivo,sans-serif}
+.pick[aria-pressed=true]{border-color:var(--deep2);background:var(--soft);box-shadow:inset 0 0 0 1.5px var(--deep2)}
+.pick[aria-pressed=true] b{background:var(--deep2);color:#fff;border-color:var(--deep2)}
+.opt.x .pick span{text-decoration:line-through;opacity:.45}
+.strike{width:44px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--mut);font-weight:700}
+.opt.x .strike{color:var(--hit);border-color:var(--hit)}
+.gi{display:grid;gap:8px;max-width:320px}
+.gi input{font:600 20px Archivo,sans-serif;padding:12px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.foot{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px max(3vw,16px);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.nav{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 300px}
+.nb{width:40px;height:40px;border-radius:8px;border:1.5px dashed var(--mut);background:transparent;font:600 14px Archivo,sans-serif;position:relative}
+.nb.a{border-style:solid;background:var(--soft);border-color:var(--deep2)}
+.nb.cur{outline:3px solid var(--pen);outline-offset:1px}
+.nb.f::after{content:"";position:absolute;top:-4px;right:-4px;width:10px;height:10px;border-radius:50%;background:var(--hit)}
+.mv{min-height:44px;padding:8px 18px;border-radius:10px;border:0;background:var(--deep);color:var(--on);font-weight:700}
+.mv.sub{background:var(--hit)}
+.mv:disabled{opacity:.4;cursor:default}
+dialog{border:0;border-radius:16px;padding:24px;max-width:min(560px,92vw);background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0007}
+dialog::backdrop{background:#0008}
+.ref{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.ref div{background:var(--soft);padding:10px;border-radius:10px;font-size:15px}
+.dact{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}
+/* result */
+.score{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.total{font:800 clamp(64px,11vw,128px)/.9 Archivo,sans-serif;color:var(--pen)}
+.subs{display:flex;gap:28px;flex-wrap:wrap;margin-top:16px}
+.subs div span{display:block;font:700 32px Archivo,sans-serif}
+.doms{display:grid;gap:12px}
+.dr{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:15px}
+.track{height:14px;border-radius:7px;background:#ffffff26;overflow:hidden}
+.track i{display:block;height:100%;background:var(--pen);border-radius:7px}
+.rev{display:grid;gap:12px}
+.ri{border:1.5px solid var(--line);border-radius:12px;background:var(--card)}
+.ri summary{cursor:pointer;padding:14px 16px;display:flex;gap:12px;align-items:center;list-style:none;min-height:52px}
+.ri summary::-webkit-details-marker{display:none}
+.mark{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800}
+.mark.o{background:var(--ok)}.mark.w{background:var(--bad)}.mark.s{background:var(--mut)}
+.ri .body{padding:0 16px 16px;border-top:1px dashed var(--line)}
+.ri .ps{font:16px/1.65 "Source Serif 4",Georgia,serif;margin-top:12px}
+.exp{background:var(--soft);border-radius:10px;padding:12px 14px;margin-top:10px}
+.filt{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+@media(max-width:760px){.hero,.score{grid-template-columns:minmax(0,1fr)}.qwrap{grid-template-columns:minmax(0,1fr)}.pass{border-right:0;border-bottom:1px solid var(--line)}.sheet{max-height:240px}.dr{grid-template-columns:minmax(0,1fr) 4em}.dr .track{grid-column:1/-1;grid-row:2}}
+@media(prefers-reduced-motion:no-preference){.pick,.nb,.seg{transition:background .15s,border-color .15s}}
+</style>
+</head>
+<body>
+<main id="app"><div class="band top"><h1>PSAT·SAT 연습실</h1><p>불러오는 중…</p></div></main>
+<dialog id="dlg"></dialog>
+<script>
+{
+const QS=[
+/* ---------- Reading & Writing ---------- */
+{id:'r1',s:'rw',d:'Craft & Structure',lv:'both',p:'The botanist\'s field notes were remarkably ______: every leaf measurement was recorded to a tenth of a millimeter, and each observation was dated and signed.',q:'Which choice completes the text with the most logical and precise word or phrase?',c:['meticulous','ambiguous','hasty','ornamental'],a:0,e:'콜론 뒤의 내용(0.1mm 단위 측정, 날짜·서명)은 "꼼꼼함"의 구체적 예시입니다. 따라서 meticulous(세심한)가 정답. ambiguous·hasty는 정반대, ornamental은 장식적이라는 뜻으로 맥락과 무관합니다.'},
+{id:'r2',s:'rw',d:'Craft & Structure',lv:'both',p:'Although critics initially dismissed the novel as derivative, later scholars argued that its blend of regional folklore and science fiction was genuinely ______.',q:'Which choice completes the text with the most logical and precise word or phrase?',c:['conventional','innovative','predictable','obscure'],a:1,e:'Although가 대조를 만듭니다. "derivative(모방적)"라는 초기 평가와 반대되는 말이 필요하므로 innovative(혁신적인)가 정답입니다.'},
+{id:'r3',s:'rw',d:'Craft & Structure',lv:'both',p:'The link between the two incidents was ______ at best; the only thing connecting them was that both had occurred during the same week.',q:'Which choice completes the text with the most logical and precise word or phrase?',c:['robust','deliberate','tenuous','obvious'],a:2,e:'"같은 주에 일어났다는 것뿐"이라는 설명은 연관성이 매우 약하다는 뜻입니다. tenuous(빈약한)가 정답. robust·obvious는 반대 의미입니다.'},
+{id:'r4',s:'rw',d:'Craft & Structure',lv:'both',p:'Researchers long assumed that birds in cities sing louder simply to be heard over traffic. However, one study of great tits found that urban birds also shift their songs to higher pitches, which carry more easily above the low rumble of engines. The finding suggests that birds adjust not only the volume but also the structure of their songs.',q:'Which choice best states the main purpose of the text?',c:['To present a finding that expands an earlier explanation of urban birdsong','To argue that traffic noise is reducing bird populations in cities','To compare the songs of several different bird species','To question whether great tits are able to live in cities'],a:0,e:'기존 가정(크게 운다) → However → 새 발견(음높이도 바꾼다) → 결론(소리 크기뿐 아니라 구조도 바꾼다). 기존 설명을 "확장"하는 구조이므로 A. 개체 수 감소나 여러 종 비교는 언급되지 않습니다.'},
+{id:'r5',s:'rw',d:'Craft & Structure',lv:'sat',p:'<b>Text 1</b><br>Some economists argue that a four-day workweek must reduce productivity, since employees simply have fewer hours in which to complete their tasks.<br><br><b>Text 2</b><br>In a trial involving dozens of companies, researchers found that most firms maintained or even increased their output after switching to a four-day week. Employees reported fewer distractions and greater focus during the hours they did work.',q:'Based on the texts, how would the researchers in Text 2 most likely respond to the economists\' argument in Text 1?',c:['By agreeing that fewer working hours always lead to lower output','By noting that, in their trial, less working time did not necessarily result in lower output','By claiming that productivity cannot be measured accurately','By arguing that five-day workweeks are preferred by most employees'],a:1,e:'Text 1은 "시간이 줄면 생산성도 준다"고 주장하지만, Text 2의 실험에서는 대부분 기업의 산출량이 유지되거나 늘었습니다. 따라서 B. D(직원 선호)는 Text 2에 근거가 없습니다.'},
+{id:'r6',s:'rw',d:'Information & Ideas',lv:'both',p:'Ceramic artist Lena Ortiz builds her vessels from clay she digs near her studio rather than buying processed clay. The local clay is unpredictable: it cracks more often and fires to unexpected colors. Ortiz says these surprises are the point, since each flaw records something about the land the clay came from.',q:'Which choice best states the main idea of the text?',c:['Ortiz prefers processed clay because it is more reliable.','Ortiz values the irregularities of local clay because they connect her work to its place of origin.','Ortiz has stopped making vessels because local clay cracks too often.','Ortiz believes that all ceramic artists should dig their own clay.'],a:1,e:'마지막 문장이 핵심: 결함은 "흙이 온 땅에 대한 무언가를 기록한다". 불규칙성을 장소와의 연결로 소중히 여긴다는 B가 정답. D는 다른 작가 전체로 일반화하여 과장입니다.'},
+{id:'r7',s:'rw',d:'Information & Ideas',lv:'both',p:'A student is comparing recycling rates in two towns.<table><tr><th>Town</th><th>2015</th><th>2020</th></tr><tr><td>Town A</td><td>22%</td><td>31%</td></tr><tr><td>Town B</td><td>18%</td><td>34%</td></tr></table>The student claims that Town B\'s recycling rate grew more than Town A\'s did between 2015 and 2020.',q:'Which choice most effectively uses data from the table to support the student\'s claim?',c:['Town B\'s rate rose by 16 percentage points, while Town A\'s rose by only 9.','Town A had a higher recycling rate than Town B did in 2015.','Both towns had recycling rates above 30% in 2020.','Town A\'s recycling rate in 2020 was 31%.'],a:0,e:'주장은 "증가폭" 비교입니다. B: 18→34(+16), A: 22→31(+9). 두 증가폭을 직접 비교한 A만 주장을 뒷받침합니다. C, D는 사실이지만 증가폭과 무관합니다.'},
+{id:'r8',s:'rw',d:'Information & Ideas',lv:'both',p:'In many deserts, plants known as ephemerals sprout, flower, and set seed within a few weeks after a rare rainfall. Between rains, their seeds may lie dormant in the soil for several years. This pattern suggests that ______',q:'Which choice most logically completes the text?',c:['ephemeral seeds are able to survive long dry periods.','ephemerals grow only in deserts that receive daily rain.','ephemerals are unable to produce seeds.','desert soils contain no seeds between rainfalls.'],a:0,e:'씨앗이 비가 오지 않는 몇 년 동안 휴면 상태로 남는다면, 긴 건조기를 견딜 수 있다는 추론이 자연스럽습니다. B는 "드문 비"와 모순, C·D는 본문과 정면 모순입니다.'},
+{id:'r9',s:'rw',d:'Information & Ideas',lv:'sat',p:'In her poem "Hope is the thing with feathers," Emily Dickinson compares hope to a small bird. A student claims that the speaker presents hope as something that persists even in harsh conditions.',q:'Which quotation from the poem most effectively illustrates the student\'s claim?',c:['"Hope is the thing with feathers"','"That perches in the soul"','"And sweetest – in the Gale – is heard"','"And sings the tune without the words"'],a:2,e:'주장의 핵심은 "가혹한 조건에서도 지속됨"입니다. Gale(강풍) 속에서 가장 달콤하게 들린다는 C만 혹독한 상황을 담고 있습니다. 나머지는 희망을 새에 비유할 뿐 역경을 언급하지 않습니다.'},
+{id:'r10',s:'rw',d:'Information & Ideas',lv:'sat',p:'Historians once believed that the medieval town of Varden declined because of a plague. But tax records show that the town\'s population remained stable during the plague years and fell sharply only after a new trade road bypassed Varden two decades later. Thus, the records suggest that ______',q:'Which choice most logically completes the text?',c:['the plague had a greater effect on Varden than historians had believed.','Varden\'s decline was more likely caused by a shift in trade routes than by disease.','tax records from the medieval period are generally unreliable.','the new trade road increased Varden\'s population.'],a:1,e:'역병 기간엔 인구가 안정적이었고, 무역로가 마을을 우회한 뒤에야 급감했습니다. 쇠퇴의 원인은 질병보다 무역로 변화라는 B가 논리적 결론입니다.'},
+{id:'r11',s:'rw',d:'Standard English Conventions',lv:'both',p:'The museum\'s newest exhibit features artifacts from three ______ Egypt, Peru, and China.',q:'Which choice completes the text so that it conforms to the conventions of Standard English?',c:['civilizations:','civilizations,','civilizations;','civilizations'],a:0,e:'완전한 독립절 뒤에서 구체적 목록을 소개할 때는 콜론(:)을 씁니다. 세미콜론 뒤에는 독립절이 와야 하는데 "Egypt, Peru, and China"는 절이 아닙니다.'},
+{id:'r12',s:'rw',d:'Standard English Conventions',lv:'both',p:'Kenyan environmentalist Wangari Maathai founded the Green Belt Movement in ______ the organization has since planted tens of millions of trees.',q:'Which choice completes the text so that it conforms to the conventions of Standard English?',c:['1977,','1977;','1977','1977 and'],a:1,e:'앞뒤 모두 독립절입니다. 두 독립절은 세미콜론으로 잇습니다. 쉼표만 쓰면 comma splice, 아무것도 없으면 run-on, "and"만 쓰려면 앞에 쉼표가 필요합니다.'},
+{id:'r13',s:'rw',d:'Standard English Conventions',lv:'both',p:'The collection of rare manuscripts, which scholars from around the world visit each year, ______ housed in a climate-controlled vault.',q:'Which choice completes the text so that it conforms to the conventions of Standard English?',c:['are','were','is','have been'],a:2,e:'주어는 manuscripts가 아니라 단수 명사 "The collection"입니다. 삽입절(which…year)을 지우고 보면 "The collection … is housed". 현재 시제 단수 동사 is가 정답.'},
+{id:'r14',s:'rw',d:'Standard English Conventions',lv:'both',p:'By the time the expedition reached the summit, the storm ______ for nearly six hours.',q:'Which choice completes the text so that it conforms to the conventions of Standard English?',c:['rages','will rage','had been raging','is raging'],a:2,e:'"By the time + 과거(reached)"는 그보다 먼저 시작되어 계속된 동작을 나타내는 과거완료진행(had been raging)과 어울립니다.'},
+{id:'r15',s:'rw',d:'Standard English Conventions',lv:'both',p:'The ______ unanimous vote surprised observers, since its five members had disagreed for months.',q:'Which choice completes the text so that it conforms to the conventions of Standard English?',c:['committees','committee\'s','committees\'','committees\'s'],a:1,e:'뒤의 "its five members"에서 위원회가 단수임을 알 수 있습니다. 단수 소유격은 committee\'s. committees\'는 복수 소유격입니다.'},
+{id:'r16',s:'rw',d:'Standard English Conventions',lv:'sat',p:'Having studied the region\'s migration patterns for a decade, ______',q:'Which choice completes the text so that it conforms to the conventions of Standard English?',c:['the data finally made sense to Dr. Ruiz.','Dr. Ruiz finally understood the data.','the patterns finally became clear.','it was finally clear to Dr. Ruiz what the data meant.'],a:1,e:'분사구문 "Having studied…"의 주어는 연구를 한 사람이어야 합니다. 쉼표 바로 뒤에 Dr. Ruiz가 와야 dangling modifier(현수 수식어) 오류가 없습니다.'},
+{id:'r17',s:'rw',d:'Expression of Ideas',lv:'both',p:'The city\'s new bike lanes were expected to reduce car traffic on Main Avenue. ______ car traffic on the avenue actually rose by 4 percent during the first year.',q:'Which choice completes the text with the most logical transition?',c:['Similarly,','Consequently,','However,','For example,'],a:2,e:'"줄어들 것으로 예상" → "실제로는 늘었다". 기대와 결과가 반대이므로 대조의 However가 정답입니다.'},
+{id:'r18',s:'rw',d:'Expression of Ideas',lv:'both',p:'In the 1950s, geologist Marie Tharp used ocean-depth data to map a deep rift valley running along the Mid-Atlantic Ridge. ______ her maps provided key evidence for the theory that Earth\'s continents slowly move apart.',q:'Which choice completes the text with the most logical transition?',c:['Nevertheless,','In this way,','Instead,','Meanwhile,'],a:1,e:'첫 문장(열곡 지도 작성)이 두 번째 문장(대륙 이동설의 증거)으로 이어지는 방법·결과 관계입니다. "In this way"가 정답. Nevertheless·Instead는 대조라 맞지 않습니다.'},
+{id:'r19',s:'rw',d:'Expression of Ideas',lv:'sat',p:'While researching a topic, a student has taken the following notes:<ul><li>Mercury is the closest planet to the Sun.</li><li>Its surface temperature ranges from about −180°C to 430°C.</li><li>Venus is the second planet from the Sun.</li><li>Its thick carbon dioxide atmosphere traps heat.</li><li>Venus\'s average surface temperature is about 465°C.</li></ul>',q:'The student wants to emphasize a surprising difference between the two planets. Which choice most effectively uses relevant information from the notes to accomplish this goal?',c:['Mercury is the closest planet to the Sun, and Venus is the second closest.','Although Venus is farther from the Sun than Mercury is, its heat-trapping atmosphere gives it an average surface temperature (about 465°C) higher than Mercury\'s maximum (about 430°C).','Venus has a thick atmosphere made mostly of carbon dioxide.','Mercury\'s surface temperature can drop to about −180°C.'],a:1,e:'목표는 "놀라운 차이" 강조입니다. 태양에서 더 먼데도 더 뜨겁다는 역설을 Although로 대비하고 두 수치를 함께 제시한 B만 목표를 달성합니다.'},
+{id:'r20',s:'rw',d:'Expression of Ideas',lv:'both',p:'Octopuses can change the color of their skin in a fraction of a second. ______ some species can also alter the texture of their skin, raising small bumps to mimic rocks or coral.',q:'Which choice completes the text with the most logical transition?',c:['In addition,','In contrast,','As a result,','Even so,'],a:0,e:'색 변화에 이어 질감 변화라는 또 다른 능력을 덧붙이고 있습니다. 추가를 나타내는 In addition이 정답입니다.'},
+/* ---------- Math ---------- */
+{id:'m1',s:'m',d:'Algebra',lv:'both',q:'If 3<i>x</i> + 7 = 22, what is the value of 6<i>x</i> − 5?',c:['20','25','30','35'],a:1,e:'3x = 15 → x = 5. 따라서 6x − 5 = 30 − 5 = 25. (요령: 6x = 2·3x = 30으로 바로 계산할 수도 있습니다.)'},
+{id:'m2',s:'m',d:'Algebra',lv:'both',q:'A line in the <i>xy</i>-plane passes through the points (2, 5) and (6, 13). What is the slope of the line?',a:['2'],e:'기울기 = (13 − 5) / (6 − 2) = 8 / 4 = 2.'},
+{id:'m3',s:'m',d:'Algebra',lv:'both',q:'<i>x</i> + <i>y</i> = 10<br><i>x</i> − <i>y</i> = 4<br>What is the value of <i>x</i> in the solution to the system of equations above?',c:['3','6','7','14'],a:2,e:'두 식을 더하면 2x = 14 → x = 7. (y = 3)'},
+{id:'m4',s:'m',d:'Algebra',lv:'both',q:'A gym charges a one-time sign-up fee of $40 plus $25 per month. Which equation gives the total cost <i>C</i>, in dollars, of a membership for <i>m</i> months?',c:['<i>C</i> = 40<i>m</i> + 25','<i>C</i> = 25<i>m</i> + 40','<i>C</i> = 65<i>m</i>','<i>C</i> = 25(<i>m</i> + 40)'],a:1,e:'월 요금 25달러는 m에 곱해지고, 가입비 40달러는 한 번만 더해집니다. C = 25m + 40.'},
+{id:'m5',s:'m',d:'Algebra',lv:'both',q:'Which of the following values of <i>x</i> satisfies the inequality 2<i>x</i> − 3 &gt; 7?',c:['3','4','5','6'],a:3,e:'2x > 10 → x > 5. 보기 중 5보다 큰 값은 6뿐입니다. (x = 5는 등호가 없으므로 해가 아님)'},
+{id:'m6',s:'m',d:'Algebra',lv:'sat',q:'3<i>x</i> + 4<i>y</i> = 12<br><i>ax</i> + 8<i>y</i> = 24<br>In the system of equations above, <i>a</i> is a constant. If the system has infinitely many solutions, what is the value of <i>a</i>?',a:['6'],e:'해가 무수히 많으려면 두 식이 같은 직선이어야 합니다. 둘째 식은 첫째 식의 2배(8y = 2·4y, 24 = 2·12)이므로 a = 2·3 = 6.'},
+{id:'m7',s:'m',d:'Advanced Math',lv:'both',q:'The function <i>f</i> is defined by <i>f</i>(<i>x</i>) = <i>x</i><sup>2</sup> − 4<i>x</i> + 3. What is the sum of the zeros of <i>f</i>?',a:['4'],e:'x² − 4x + 3 = (x − 1)(x − 3) → 근은 1과 3, 합은 4. (근과 계수의 관계: 합 = −b/a = 4)'},
+{id:'m8',s:'m',d:'Advanced Math',lv:'both',q:'A town has a population of 1,200 that increases by 5% each year. Which function gives the population <i>P</i> after <i>t</i> years?',c:['<i>P</i>(<i>t</i>) = 1,200 + 5<i>t</i>','<i>P</i>(<i>t</i>) = 1,200(0.05)<sup><i>t</i></sup>','<i>P</i>(<i>t</i>) = 1,200(1.05)<sup><i>t</i></sup>','<i>P</i>(<i>t</i>) = 1,200(1.5)<sup><i>t</i></sup>'],a:2,e:'매년 5%씩 증가 → 매년 1 + 0.05 = 1.05배. 지수 성장 모델 P = 1200(1.05)^t.'},
+{id:'m9',s:'m',d:'Advanced Math',lv:'both',q:'Which expression is equivalent to (<i>x</i> + 3)(<i>x</i> − 3)?',c:['<i>x</i><sup>2</sup> − 9','<i>x</i><sup>2</sup> + 9','<i>x</i><sup>2</sup> − 6<i>x</i> − 9','<i>x</i><sup>2</sup> + 6<i>x</i> − 9'],a:0,e:'합차 공식 (a + b)(a − b) = a² − b² → x² − 9.'},
+{id:'m10',s:'m',d:'Advanced Math',lv:'both',q:'If <i>x</i><sup>2</sup> = 49 and <i>x</i> &lt; 0, what is the value of <i>x</i>?',a:['-7'],e:'x² = 49이면 x = 7 또는 −7. 조건 x < 0에 의해 x = −7. (답 입력 시 음수 부호 포함)'},
+{id:'m11',s:'m',d:'Advanced Math',lv:'both',q:'If <i>f</i>(<i>x</i>) = 2<sup><i>x</i></sup>, what is the value of <i>f</i>(5) − <i>f</i>(3)?',a:['24'],e:'f(5) = 32, f(3) = 8 → 32 − 8 = 24.'},
+{id:'m12',s:'m',d:'Advanced Math',lv:'both',q:'What is the vertex of the graph of <i>y</i> = 2(<i>x</i> − 3)<sup>2</sup> + 5 in the <i>xy</i>-plane?',c:['(−3, 5)','(3, 5)','(3, −5)','(2, 5)'],a:1,e:'꼭짓점 형태 y = a(x − h)² + k의 꼭짓점은 (h, k) = (3, 5). 부호에 주의: (x − 3)이므로 h = +3.'},
+{id:'m13',s:'m',d:'Advanced Math',lv:'sat',q:'<i>y</i> = <i>x</i><sup>2</sup><br><i>y</i> = 2<i>x</i> + <i>k</i><br>In the system above, <i>k</i> is a constant. If the system has exactly one real solution, what is the value of <i>k</i>?',a:['-1'],e:'x² = 2x + k → x² − 2x − k = 0. 해가 하나 → 판별식 = 0: (−2)² − 4(1)(−k) = 4 + 4k = 0 → k = −1.'},
+{id:'m14',s:'m',d:'Advanced Math',lv:'sat',q:'If <i>x</i> &gt; 0 and <span style="white-space:nowrap"><i>x</i><sup>3/2</sup> = 27</span>, what is the value of <i>x</i>?',c:['3','9','18','81'],a:1,e:'x^(3/2) = 27 → 양변을 2/3제곱: x = 27^(2/3) = (∛27)² = 3² = 9.'},
+{id:'m15',s:'m',d:'Problem Solving & Data',lv:'both',q:'A recipe uses 3 cups of flour for every 2 cups of sugar. If a baker uses 9 cups of flour, how many cups of sugar are needed to keep the same ratio?',c:['4','5','6','7'],a:2,e:'밀가루가 3 → 9로 3배이므로 설탕도 2 × 3 = 6컵.'},
+{id:'m16',s:'m',d:'Problem Solving & Data',lv:'both',q:'A jacket originally costs $80. It is discounted by 25%, and then a 10% sales tax is applied to the discounted price. What is the final price?',c:['$64','$66','$68','$70'],a:1,e:'80 × 0.75 = 60 → 60 × 1.10 = 66달러. (25% 할인 후 10% 세금 ≠ 15% 할인)'},
+{id:'m17',s:'m',d:'Problem Solving & Data',lv:'both',q:'The data set 4, 8, 10, 12, 16 has a mean of 10. What value must be added to the data set so that the mean of the six values is 11?',a:['16'],e:'여섯 값의 평균이 11 → 합계 66. 기존 합 50 → 추가할 값 = 66 − 50 = 16.'},
+{id:'m18',s:'m',d:'Problem Solving & Data',lv:'both',q:'What is the median of the data set 3, 7, 7, 9, 12, 15?',c:['7','8','8.5','9'],a:1,e:'값이 6개(짝수)이므로 가운데 두 값 7과 9의 평균 = 8.'},
+{id:'m19',s:'m',d:'Problem Solving & Data',lv:'both',q:'A bag contains 5 red marbles, 3 blue marbles, and 2 green marbles. If one marble is selected at random, what is the probability that it is <b>not</b> red?',c:['1/5','3/10','1/2','7/10'],a:2,e:'빨간색이 아닌 구슬 = 3 + 2 = 5개, 전체 10개 → 5/10 = 1/2.'},
+{id:'m20',s:'m',d:'Problem Solving & Data',lv:'both',q:'A car travels 180 miles using 6 gallons of gas. At this rate, how many gallons are needed to travel 450 miles?',a:['15'],e:'연비 = 180 ÷ 6 = 30마일/갤런 → 450 ÷ 30 = 15갤런.'},
+{id:'m21',s:'m',d:'Geometry & Trigonometry',lv:'both',q:'A right triangle has legs of length 6 and 8. What is the length of the hypotenuse?',c:['10','12','14','√28'],a:0,e:'피타고라스: √(6² + 8²) = √100 = 10. (3-4-5 삼각형의 2배)'},
+{id:'m22',s:'m',d:'Geometry & Trigonometry',lv:'both',q:'A circle has an area of 49π square units. What is the circumference of the circle?',c:['7π','14π','49π','98π'],a:1,e:'πr² = 49π → r = 7. 둘레 = 2πr = 14π.'},
+{id:'m23',s:'m',d:'Geometry & Trigonometry',lv:'both',q:'Two parallel lines are cut by a transversal. One of the angles formed measures 65°. What is the measure, in degrees, of a same-side interior angle to it?',a:['115'],e:'평행선에서 같은 쪽 내각(동측내각)의 합은 180°. 180 − 65 = 115.'},
+{id:'m24',s:'m',d:'Geometry & Trigonometry',lv:'sat',q:'In right triangle <i>ABC</i>, angle <i>C</i> is the right angle and sin <i>A</i> = 3/5. What is the value of cos <i>A</i>?',c:['3/4','4/5','5/4','5/3'],a:1,e:'sin A = 대변/빗변 = 3/5 → 대변 3, 빗변 5, 인접변 4 (3-4-5). cos A = 인접변/빗변 = 4/5.'},
+{id:'m25',s:'m',d:'Geometry & Trigonometry',lv:'sat',q:'The equation of a circle in the <i>xy</i>-plane is (<i>x</i> − 2)<sup>2</sup> + (<i>y</i> + 1)<sup>2</sup> = 25. What is the radius of the circle?',c:['5','12.5','25','√2'],a:0,e:'원의 방정식 (x − h)² + (y − k)² = r²에서 r² = 25 → r = 5. 중심은 (2, −1).'}
+];
+const DOMS={rw:['Craft & Structure','Information & Ideas','Standard English Conventions','Expression of Ideas'],m:['Algebra','Advanced Math','Problem Solving & Data','Geometry & Trigonometry']};
+const KO={'Craft & Structure':'어휘·글의 구조','Information & Ideas':'정보·추론','Standard English Conventions':'문법·문장부호','Expression of Ideas':'표현·연결어','Algebra':'대수','Advanced Math':'고급 수학','Problem Solving & Data':'문제해결·자료','Geometry & Trigonometry':'기하·삼각법'};
+const SEC={rw:'Reading & Writing',m:'Math'};
+const PER={rw:71,m:95};
+const L='ABCD';
+const app=document.getElementById('app'),dlg=document.getElementById('dlg');
+const byId=Object.fromEntries(QS.map(q=>[q.id,q]));
+const hot=window.claude?.hot;
+let S;
+const fresh=()=>({view:'home',cfg:{exam:'sat',sec:'both',n:'short',timed:true},ids:[],i:0,ans:{},x:{},f:{},left:0,res:null});
+
+const store={get(){try{return JSON.parse(localStorage.getItem('psatsat.hist')||'[]')}catch(e){return[]}},add(r){try{const h=store.get();h.unshift(r);localStorage.setItem('psatsat.hist',JSON.stringify(h.slice(0,12)))}catch(e){}}};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=s=>{s=Math.max(0,s|0);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const num=v=>{v=String(v).trim().replace(/\s/g,'').replace('−','-');if(!v)return NaN;if(/^-?\d*\.?\d+\/-?\d*\.?\d+$/.test(v)){const[a,b]=v.split('/');return +a/+b}return /^-?\d*\.?\d+$/.test(v)?+v:NaN};
+const right=(q,v)=>v==null||v===''?null:q.c?v===q.a:q.a.some(k=>Math.abs(num(k)-num(v))<1e-6);
+const save=()=>hot?.snapshot(()=>S);
+
+function pool(cfg){
+  const secs=cfg.sec==='both'?['rw','m']:[cfg.sec];
+  let out=[];
+  for(const s of secs){
+    let p=QS.filter(q=>q.s===s&&(cfg.exam==='sat'||q.lv==='both'));
+    p=shuffle(p);
+    if(cfg.n==='short')p=p.slice(0,10);
+    // keep each section's questions grouped, easier-first order by domain mix
+    out=out.concat(p.map(q=>q.id));
+  }
+  return out;
+}
+
+/* ---------- Home ---------- */
+const sheetSVG=()=>{
+  let b='';const pick=[1,3,0,2,2,1,3,0];
+  for(let r=0;r<8;r++){b+=`<text x="40" y="${118+r*34}" font-family="Archivo" font-weight="700" font-size="15" fill="#15202b">${r+1}</text>`;
+    for(let c=0;c<4;c++){const on=r<6&&pick[r]===c;b+=`<circle cx="${86+c*44}" cy="${113+r*34}" r="12" fill="${on?'#2a2f33':'none'}" stroke="#0b4f4a" stroke-width="2"/><text x="${86+c*44}" y="${118+r*34}" text-anchor="middle" font-family="Archivo" font-size="12" font-weight="700" fill="${on?'none':'#0b4f4a'}">${L[c]}</text>`}}
+  return `<svg class="sheet" viewBox="0 0 420 420" role="img" aria-label="연필로 마킹 중인 답안지">
+  <ellipse cx="210" cy="400" rx="170" ry="12" fill="#00000033"/>
+  <g transform="rotate(-4 210 210)">
+  <rect x="20" y="30" width="290" height="360" rx="10" fill="#ffffff"/>
+  <rect x="20" y="30" width="290" height="58" rx="10" fill="#e6f0ee"/><rect x="20" y="70" width="290" height="18" fill="#e6f0ee"/>
+  <text x="40" y="66" font-family="Archivo" font-weight="800" font-size="20" fill="#0b4f4a">Answer sheet</text>
+  <text x="250" y="66" font-family="Archivo" font-weight="700" font-size="13" fill="#e5542a">MODULE 1</text>
+  ${b}
+  <line x1="290" y1="30" x2="290" y2="390" stroke="#e5542a" stroke-width="1.5" opacity=".5"/>
+  </g>
+  <g transform="translate(250 300) rotate(-40)">
+  <rect x="0" y="-11" width="180" height="22" fill="#f6c343"/><rect x="0" y="-11" width="180" height="7" fill="#ffd97a"/><rect x="0" y="4" width="180" height="7" fill="#d9a62a"/>
+  <rect x="180" y="-11" width="22" height="22" fill="#b8bcbf"/><rect x="180" y="-11" width="22" height="6" fill="#dfe2e4"/>
+  <rect x="202" y="-11" width="22" height="22" rx="5" fill="#e88f94"/>
+  <path d="M0 -11 L-34 0 L0 11Z" fill="#e9cfa3"/><path d="M0 -11 L-34 0 L0 -2Z" fill="#f5e1bd"/><path d="M-22 -4 L-34 0 L-22 4Z" fill="#2a2f33"/>
+  </g></svg>`};
+
+function seg(group,val,label,cur){return `<button class="seg" data-g="${group}" data-v="${val}" aria-pressed="${cur===val}">${label}</button>`}
+function home(){
+  const c=S.cfg,h=store.get();
+  const avail=s=>QS.filter(q=>q.s===s&&(c.exam==='sat'||q.lv==='both')).length;
+  const total=(c.sec==='both'?['rw','m']:[c.sec]).reduce((t,s)=>t+(c.n==='short'?Math.min(10,avail(s)):avail(s)),0);
+  const mins=Math.round((c.sec==='both'?['rw','m']:[c.sec]).reduce((t,s)=>t+(c.n==='short'?Math.min(10,avail(s)):avail(s))*PER[s],0)/60);
+  app.innerHTML=`<section class="band top"><div class="wrap hero"><div>
+  <h1>PSAT·SAT 연습실</h1>
+  <p>디지털 SAT와 PSAT 형식의 Reading &amp; Writing, Math 문제를 실제 시험처럼 시간을 재며 풀어 보세요. 끝나면 예상 점수와 영역별 정답률, 모든 문제의 해설을 보여 줍니다.</p>
+  <div class="setup">
+   <div class="row"><span class="lab">시험</span>${seg('exam','sat','SAT',c.exam)}${seg('exam','psat','PSAT 10 / NMSQT',c.exam)}</div>
+   <div class="row"><span class="lab">과목</span>${seg('sec','both','전체',c.sec)}${seg('sec','rw','Reading &amp; Writing',c.sec)}${seg('sec','m','Math',c.sec)}</div>
+   <div class="row"><span class="lab">분량</span>${seg('n','short','과목당 10문제',c.n)}${seg('n','all','전체 문제',c.n)}</div>
+   <div class="row"><span class="lab">시간</span>${seg('timed',true,'실전 시간 적용',c.timed)}${seg('timed',false,'시간 제한 없음',c.timed)}</div>
+   <div class="row"><button class="go" id="start">시작하기 · ${total}문제${c.timed?` · ${mins}분`:''}</button></div>
+  </div>
+  <p class="note" style="margin-top:12px">모든 문제는 이 페이지를 위해 새로 만든 연습 문제이며, 점수는 정답률로 계산한 대략적인 추정치입니다.</p>
+  </div><div>${sheetSVG()}</div></div></section>
+  <section class="band"><div class="wrap grid3">
+   <div class="info"><div class="big">${QS.filter(q=>q.s==='rw').length}</div><h3>Reading &amp; Writing</h3><p>어휘, 글의 구조, 정보·추론, 문법·문장부호, 연결어 등 4개 영역. 문제당 약 71초.</p></div>
+   <div class="info"><div class="big">${QS.filter(q=>q.s==='m').length}</div><h3>Math</h3><p>대수, 고급 수학, 문제해결·자료 분석, 기하·삼각법 4개 영역. 객관식과 직접 입력형. 문제당 약 95초.</p></div>
+   <div class="info"><div class="big">A·B·C·D</div><h3>실전 도구</h3><p>오답 지우기(✕), 나중에 볼 문제 표시, 문제 번호판, 수학 공식표. 키보드 A–D와 ←/→로도 풀 수 있어요.</p></div>
+  </div></section>
+  <section class="band" style="background:var(--soft)"><div class="wrap">
+   <h2>지난 기록</h2>
+   ${h.length?`<div class="hist">${h.map(r=>`<div class="hrow"><div><b>${esc(r.exam)}</b> · ${esc(r.sec)} · ${esc(r.date)}<div class="note">${esc(r.correct)} / ${esc(r.total)} 정답</div></div><div class="big" style="font-size:28px">${esc(r.score)}</div></div>`).join('')}</div>`:`<p class="note">아직 기록이 없어요. 첫 연습을 마치면 이 기기에 점수가 저장됩니다.</p>`}
+  </div></section>`;
+  app.querySelectorAll('.seg').forEach(b=>b.onclick=()=>{let v=b.dataset.v;if(v==='true')v=true;if(v==='false')v=false;S.cfg[b.dataset.g]=v;save();home()});
+  document.getElementById('start').onclick=()=>begin(pool(S.cfg));
+}
+
+/* ---------- Test ---------- */
+let tick=null;
+function begin(ids){
+  S.ids=ids;S.i=0;S.ans={};S.x={};S.f={};S.res=null;S.view='test';
+  S.left=S.cfg.timed?ids.reduce((t,id)=>t+PER[byId[id].s],0):0;
+  save();test();scrollTo(0,0);
+}
+function startClock(){
+  clearInterval(tick);
+  if(!S.cfg.timed||S.view!=='test')return;
+  tick=setInterval(()=>{S.left--;const el=document.getElementById('clk');if(el){el.textContent=fmt(S.left);el.classList.toggle('low',S.left<=300)}
+    if(S.left%5===0)save();if(S.left<=0){clearInterval(tick);finish()}},1000);
+}
+function test(){
+  const q=byId[S.ids[S.i]],v=S.ans[q.id],xs=S.x[q.id]||[],n=S.ids.length;
+  const exam=S.cfg.exam==='sat'?'SAT':'PSAT';
+  const ch=q.c?`<div class="ch">${q.c.map((t,k)=>`<div class="opt${xs.includes(k)?' x':''}"><button class="pick" data-k="${k}" aria-pressed="${v===k}"><b>${L[k]}</b><span>${t}</span></button><button class="strike" data-s="${k}" aria-label="${L[k]} 지우기" title="보기 지우기">✕</button></div>`).join('')}</div>`
+   :`<div class="gi"><label for="gi">답 입력 (분수 3/4, 소수, 음수 가능)</label><input id="gi" inputmode="text" autocomplete="off" maxlength="6" value="${esc(v??'')}"></div>`;
+  app.innerHTML=`<div class="bar"><span class="t">${exam} · ${SEC[q.s]}</span>${S.cfg.timed?`<span class="clock${S.left<=300?' low':''}" id="clk">${fmt(S.left)}</span>`:''}${q.s==='m'?'<button id="refb">공식표</button>':''}<button id="quit">나가기</button></div>
+  <div class="qwrap${q.p?'':' solo'}">${q.p?`<div class="pass">${q.p}</div>`:''}
+  <div class="ask"><div class="qhead"><span class="num">${S.i+1}</span><button class="flag" id="flag" aria-pressed="${!!S.f[q.id]}">${S.f[q.id]?'● 표시됨':'○ 나중에 보기'}</button><span class="dom">${KO[q.d]}</span></div>
+  <p class="stem">${q.q}</p>${ch}</div></div>
+  <div class="foot"><div class="nav">${S.ids.map((id,k)=>`<button class="nb${S.ans[id]!=null&&S.ans[id]!==''?' a':''}${S.f[id]?' f':''}${k===S.i?' cur':''}" data-j="${k}" aria-label="${k+1}번">${k+1}</button>`).join('')}</div>
+  <button class="mv" id="prev" ${S.i?'':'disabled'}>이전</button>${S.i<n-1?'<button class="mv" id="next">다음</button>':'<button class="mv sub" id="sub">제출</button>'}</div>`;
+  const go=j=>{S.i=j;save();test();window.scrollTo(0,0)};
+  app.querySelectorAll('.pick').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;S.ans[q.id]=S.ans[q.id]===k?null:k;S.x[q.id]=(S.x[q.id]||[]).filter(z=>z!==k);save();test()});
+  app.querySelectorAll('.strike').forEach(b=>b.onclick=()=>{const k=+b.dataset.s,a=S.x[q.id]||[];S.x[q.id]=a.includes(k)?a.filter(z=>z!==k):a.concat(k);if(S.ans[q.id]===k)S.ans[q.id]=null;save();test()});
+  const gi=document.getElementById('gi');if(gi){gi.oninput=()=>{S.ans[q.id]=gi.value;save();const nb=app.querySelector(`.nb[data-j="${S.i}"]`);nb?.classList.toggle('a',gi.value.trim()!=='')}}
+  app.querySelectorAll('.nb').forEach(b=>b.onclick=()=>go(+b.dataset.j));
+  document.getElementById('flag').onclick=()=>{S.f[q.id]=!S.f[q.id];save();test()};
+  document.getElementById('prev').onclick=()=>S.i&&go(S.i-1);
+  document.getElementById('next')?.addEventListener('click',()=>go(S.i+1));
+  document.getElementById('sub')?.addEventListener('click',confirmSubmit);
+  document.getElementById('quit').onclick=()=>modal('<h2>연습을 그만둘까요?</h2><p>지금까지 푼 답은 저장되지 않습니다.</p>',[['계속 풀기',null],['나가기',()=>{clearInterval(tick);S=Object.assign(fresh(),{cfg:S.cfg});save();home()}]]);
+  document.getElementById('refb')?.addEventListener('click',refSheet);
+  if(!tick&&S.cfg.timed)startClock();
+}
+function confirmSubmit(){
+  const left=S.ids.filter(id=>S.ans[id]==null||S.ans[id]==='').length,fl=S.ids.filter(id=>S.f[id]).length;
+  modal(`<h2>제출할까요?</h2><p>${left?`<b style="color:var(--hit)">${left}문제</b>를 아직 풀지 않았어요. `:'모든 문제에 답했어요. '}${fl?`나중에 보기로 표시한 문제가 ${fl}개 있습니다.`:''}</p>`,[['돌아가기',null],['제출하기',finish]]);
+}
+function modal(html,btns){
+  dlg.innerHTML=html+`<div class="dact">${btns.map((b,k)=>`<button class="${k===btns.length-1?'mv':'ghost'}" data-b="${k}">${b[0]}</button>`).join('')}</div>`;
+  dlg.querySelectorAll('[data-b]').forEach(el=>el.onclick=()=>{dlg.close();btns[+el.dataset.b][1]?.()});
+  dlg.showModal();
+}
+function refSheet(){
+  const r=[['원','A = πr²<br>C = 2πr'],['직사각형','A = ℓw'],['삼각형','A = ½bh'],['피타고라스','c² = a² + b²'],['특수 직각삼각형','30-60-90: x, x√3, 2x<br>45-45-90: s, s, s√2'],['직육면체','V = ℓwh'],['원기둥','V = πr²h'],['구','V = 4/3·πr³'],['원뿔','V = 1/3·πr²h'],['각뿔','V = 1/3·ℓwh'],['각도','삼각형 내각의 합 180°<br>원 한 바퀴 360° = 2π rad']];
+  modal(`<h2>수학 공식표</h2><div class="ref">${r.map(x=>`<div><b>${x[0]}</b><br>${x[1]}</div>`).join('')}</div>`,[['닫기',null]]);
+}
+
+/* ---------- Result ---------- */
+function finish(){
+  clearInterval(tick);tick=null;
+  const exam=S.cfg.exam,min=exam==='sat'?200:160,max=exam==='sat'?800:760;
+  const secs=[...new Set(S.ids.map(id=>byId[id].s))],per={},dom={};
+  for(const id of S.ids){const q=byId[id],ok=right(q,S.ans[id]);
+    per[q.s]=per[q.s]||{c:0,t:0};per[q.s].t++;if(ok)per[q.s].c++;
+    dom[q.d]=dom[q.d]||{c:0,t:0};dom[q.d].t++;if(ok)dom[q.d].c++}
+  const sc={};for(const s of secs)sc[s]=Math.round((min+(max-min)*per[s].c/per[s].t)/10)*10;
+  const total=secs.reduce((t,s)=>t+sc[s],0),correct=secs.reduce((t,s)=>t+per[s].c,0);
+  S.res={sc,per,dom,total,correct,secs};S.view='result';
+  const d=new Date();
+  store.add({exam:exam==='sat'?'SAT':'PSAT',sec:secs.length>1?'전체':SEC[secs[0]],date:`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`,score:secs.length>1?total:`${sc[secs[0]]}`,correct,total:S.ids.length});
+  save();result('all');scrollTo(0,0);
+}
+function result(filter){
+  const R=S.res,exam=S.cfg.exam==='sat'?'SAT':'PSAT',both=R.secs.length>1;
+  const range=S.cfg.exam==='sat'?(both?'400–1600':'200–800'):(both?'320–1520':'160–760');
+  const list=S.ids.map((id,k)=>({q:byId[id],k,v:S.ans[id],ok:right(byId[id],S.ans[id])})).filter(o=>filter==='all'||(filter==='wrong'&&o.ok!==true)||(filter==='flag'&&S.f[o.q.id]));
+  const wrong=S.ids.filter(id=>right(byId[id],S.ans[id])!==true);
+  const show=(q,v)=>v==null||v===''?'무응답':q.c?L[v]:esc(v);
+  app.innerHTML=`<section class="band top"><div class="wrap score"><div>
+   <p class="note" style="margin:0 0 8px">${exam} 연습 결과 · 예상 점수 (${range})</p>
+   <div class="total">${both?R.total:R.sc[R.secs[0]]}</div>
+   <div class="subs">${R.secs.map(s=>`<div>${SEC[s]}<span>${R.sc[s]}</span><small>${R.per[s].c}/${R.per[s].t} 정답</small></div>`).join('')}</div>
+   <p class="note">정답률을 선형으로 환산한 추정치로, 실제 시험의 적응형 채점과는 다릅니다.</p>
+  </div><div class="doms"><h3>영역별 정답률</h3>${Object.entries(R.dom).map(([d,o])=>{const p=Math.round(o.c/o.t*100);return `<div class="dr"><span>${KO[d]}</span><div class="track"><i style="width:${p}%"></i></div><b>${o.c}/${o.t}</b></div>`}).join('')}</div></div></section>
+  <section class="band"><div class="wrap">
+   <div class="row" style="justify-content:space-between"><h2>문제별 해설</h2><div class="row">${wrong.length?`<button class="mv sub" id="retry">틀린 ${wrong.length}문제 다시 풀기</button>`:''}<button class="mv" id="again">새 연습</button></div></div>
+   <div class="filt">${[['all','전체'],['wrong','틀린 문제'],['flag','표시한 문제']].map(f=>`<button class="seg" style="color:var(--ink);border-color:var(--line)" data-f="${f[0]}" aria-pressed="${filter===f[0]}">${f[1]}</button>`).join('')}</div>
+   <div class="rev">${list.length?list.map(o=>`<details class="ri"${o.ok!==true&&filter!=='all'?' open':''}><summary><span class="mark ${o.ok===true?'o':o.ok===false?'w':'s'}">${o.ok===true?'✓':o.ok===false?'✕':'–'}</span><span><b>${o.k+1}.</b> ${SEC[o.q.s]} · ${KO[o.q.d]}<br><span class="note">내 답 ${show(o.q,o.v)} · 정답 ${o.q.c?L[o.q.a]:esc(o.q.a[0])}</span></span></summary>
+    <div class="body">${o.q.p?`<div class="ps">${o.q.p}</div>`:''}<p><b>${o.q.q}</b></p>${o.q.c?`<ol type="A">${o.q.c.map((t,k)=>`<li style="${k===o.q.a?'color:var(--ok);font-weight:700':k===o.v?'color:var(--bad);text-decoration:line-through':''}">${t}</li>`).join('')}</ol>`:''}<div class="exp"><b>해설</b> ${o.q.e}</div></div></details>`).join(''):'<p class="note">해당하는 문제가 없어요.</p>'}</div>
+  </div></section>`;
+  app.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>result(b.dataset.f));
+  document.getElementById('again').onclick=()=>{S=Object.assign(fresh(),{cfg:S.cfg});save();home();scrollTo(0,0)};
+  document.getElementById('retry')?.addEventListener('click',()=>begin(shuffle(wrong)));
+}
+
+addEventListener('keydown',e=>{
+  if(S?.view!=='test'||dlg.open||e.target.tagName==='INPUT'||e.metaKey||e.ctrlKey||e.altKey)return;
+  const k=e.key.toUpperCase();
+  if('ABCD'.includes(k)&&k.length===1){const b=app.querySelector(`.pick[data-k="${L.indexOf(k)}"]`);if(b){b.click();e.preventDefault()}}
+  else if(e.key==='ArrowRight'&&S.i<S.ids.length-1){S.i++;save();test()}
+  else if(e.key==='ArrowLeft'&&S.i>0){S.i--;save();test()}
+});
+
+function start(d){
+  S=Object.assign(fresh(),d&&d.view?d:{});
+  if(S.view==='test'&&S.ids.length)test();else if(S.view==='result'&&S.res)result('all');else{S.view='home';home()}
+}
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>

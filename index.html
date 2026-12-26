@@ -146,6 +146,7 @@ dialog::backdrop{background:#0008}
 <script src="q-rw7.js"></script>
 <script src="q-rw8.js"></script>
 <script src="q-rw9.js"></script>
+<script src="q-rw10.js"></script>
 <script src="q-rwgen.js"></script>
 <script src="q-rwgen2.js"></script>
 <script src="q-gen.js"></script>
@@ -445,17 +446,20 @@ function home(){
   loadAlbum();
 }
 
-/* 아빠에게 보내기: 휴대폰 공유 창(카카오톡·문자 등) → 안 되면 복사 → 그것도 안 되면 글을 보여 주어 직접 복사 */
+/* 아빠에게 보내기: 받는 사람·제목·내용이 채워진 메일 창을 연다. 메일 앱이 없으면 복사해서 보내도록 안내 */
+const DAD=['austinpower02','yahoo.com'].join('@');
 const cmtText=a=>a.map(c=>`[리아의 한마디] ${c.d}\n${c.t}`).join('\n\n');
 function cmtSt(msg,text){const el=document.getElementById('cmtst');if(!el)return;el.textContent=msg;if(text!=null){const ta=document.createElement('textarea');ta.readOnly=true;ta.value=text;ta.setAttribute('aria-label','보낼 글');el.appendChild(ta);ta.focus();ta.select()}}
-async function sendDad(text){
-  if(navigator.share){try{await navigator.share({title:'리아의 한마디',text});cmtSt('공유 창으로 보냈어요. 아빠가 받았는지 확인해 보세요!');return}catch(e){if(e&&e.name==='AbortError'){cmtSt('보내기를 취소했어요.');return}}}
-  try{await navigator.clipboard.writeText(text);cmtSt('글을 복사했어요. 카카오톡이나 문자 창에 붙여넣어서 아빠에게 보내 주세요.');return}catch(e){}
-  cmtSt('아래 글을 복사해서 카카오톡이나 문자로 아빠에게 보내 주세요.',text)}
+function sendDad(text,n){
+  const subj=n>1?`리아의 한마디 ${n}개`:'리아의 한마디';
+  location.href=`mailto:${DAD}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(text)}`;
+  cmtSt(`메일 창이 열리면 "보내기"를 눌러 주세요. (받는 사람: ${DAD})`);
+  const el=document.getElementById('cmtst');if(!el)return;const b=document.createElement('button');b.className='lnk';b.textContent='메일 창이 안 열려요';
+  b.onclick=async()=>{try{await navigator.clipboard.writeText(text);cmtSt(`글을 복사했어요. 메일 앱에서 ${DAD} 로 붙여넣어 보내 주세요.`)}catch(e){cmtSt(`아래 글을 복사해서 ${DAD} 로 보내 주세요.`,text)}};el.appendChild(document.createTextNode(' '));el.appendChild(b)}
 function cmtList(){const box=document.getElementById('cmts');if(!box)return;const a=notes.get();
   box.innerHTML=a.length?(a.length>1?'<div style="display:flex;justify-content:flex-end"><button class="send" id="sendall">전체 아빠에게 보내기</button></div>':'')+a.map(c=>`<div class="cmt"><div class="cmt-t">${esc(c.t)}</div><div class="meta"><span>${esc(c.d)}</span><span class="acts"><button class="send" data-send="${esc(c.id)}">아빠에게 보내기</button><button class="lnk" data-del="${esc(c.id)}">삭제</button></span></div></div>`).join(''):'<p class="note">아직 남긴 글이 없어요.</p>';
-  box.querySelectorAll('[data-send]').forEach(b=>b.onclick=()=>{const c=notes.get().find(c=>c.id===b.dataset.send);if(c)sendDad(cmtText([c]))});
-  const all=document.getElementById('sendall');if(all)all.onclick=()=>sendDad(cmtText(notes.get().slice().reverse()));
+  box.querySelectorAll('[data-send]').forEach(b=>b.onclick=()=>{const c=notes.get().find(c=>c.id===b.dataset.send);if(c)sendDad(cmtText([c]),1)});
+  const all=document.getElementById('sendall');if(all)all.onclick=()=>{const a=notes.get().slice().reverse();sendDad(cmtText(a),a.length)};
   box.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(!b.dataset.armed){b.dataset.armed='1';b.textContent='한 번 더 누르면 삭제돼요';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='삭제'}},4000);return}
     notes.set(notes.get().filter(c=>c.id!==b.dataset.del));cmtSt('');cmtList()})}
 function cmtInit(){const ta=document.getElementById('cmt'),btn=document.getElementById('cmtadd');if(!ta)return;

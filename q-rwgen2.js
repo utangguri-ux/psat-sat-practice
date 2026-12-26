@@ -31,7 +31,7 @@ const BC=[
  {intro:'A grocery store asked shoppers to name their favorite fruit.',cats:['Apples','Bananas','Grapes','Oranges','Mangoes'],who:'shoppers'},
  {intro:'A town survey asked households which kind of pet they own most.',cats:['Dogs','Cats','Fish','Birds','Rabbits'],who:'households'},
  {intro:'A museum asked visitors which exhibit they enjoyed most.',cats:['Dinosaurs','Space','Oceans','Ancient Egypt','Robots'],who:'visitors'}];
-let _kB;for(let i=0;i<144;i++){if(i===48){_kB=rnd;rnd=mk(770404)}if(i===96)rnd=mk(770414);const b=BC[i%BC.length],cats=shuf(b.cats).slice(0,4);let v;
+let _kB;for(let i=0;i<400;i++){if(i===48){_kB=rnd;rnd=mk(770404)}if(i===96)rnd=mk(770414);if(i===144)rnd=mk(770424);const b=BC[i%BC.length],cats=shuf(b.cats).slice(0,4);let v;
  do{v=[0,0,0].map(()=>2*ri(3,20));v.push(100-v[0]-v[1]-v[2])}while(new Set(v).size<4||v[3]<6||v[3]>50);
  const fig=bars(cats,v,Math.ceil(Math.max(...v)/10)*10,10,'Percent','%'),pc=j=>`${v[j]}%`;
  const top=v.indexOf(Math.max(...v)),low=v.indexOf(Math.min(...v)),oth=[0,1,2,3].filter(j=>j!==top);
@@ -55,7 +55,7 @@ const LC=[
  {intro:'A school recorded the number of students enrolled in its robotics club.',ylab:'Club members',what:'the number of club members'},
  {intro:'A farm recorded its annual honey production.',ylab:'Honey (kilograms)',what:'honey production (in kilograms)'},
  {intro:'A town tracked the number of local businesses offering online ordering.',ylab:'Businesses',what:'the number of businesses'}];
-let _kL;for(let i=0;i<144;i++){if(i===48){_kL=rnd;rnd=mk(770505)}if(i===96)rnd=mk(770515);const l=LC[i%LC.length],y0=pick([2015,2016,2017,2018]),xs=[0,1,2,3,4].map(k=>y0+k),st=pick([5,10]);let v=[ri(2,6)*st];
+let _kL;for(let i=0;i<400;i++){if(i===48){_kL=rnd;rnd=mk(770505)}if(i===96)rnd=mk(770515);if(i===144)rnd=mk(770525);const l=LC[i%LC.length],y0=pick([2015,2016,2017,2018]),xs=[0,1,2,3,4].map(k=>y0+k),st=pick([5,10]);let v=[ri(2,6)*st];
  const kind=i%2?'peak':'rise',pk=ri(2,3);
  for(let k=1;k<5;k++)v.push(kind==='rise'||k<=pk?v[k-1]+ri(1,3)*st:v[k-1]-ri(1,3)*st);if(Math.min(...v)<st)continue;
  const mx=Math.max(...v)+st,gs=mx/(st*2)<=8?st*2:st*4,ymax=Math.ceil(mx/gs)*gs,fig=lines(xs,v,ymax,gs,l.ylab),Y=k=>xs[k];

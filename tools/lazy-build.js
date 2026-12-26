@@ -1,7 +1,7 @@
 /* 사용법: 프로젝트 폴더에서 node tools/lazy-build.js — q-lazy-cfg.js를 다시 만듭니다 */
 /* q-lazy-cfg.js 만들기: 템플릿별 문제 수 + 겹치는 번호(skip) 목록 */
 const fs=require('fs'),vm=require('vm');const c={window:{}};vm.createContext(c);
-const L=['q-rw.js','q-m.js','q-rw2.js','q-rw3.js','q-rw4.js','q-rw5.js','q-rw6.js','q-rw7.js','q-rwgen.js','q-rwgen2.js','q-gen.js','q-gen2.js','q-rwgen3.js','q-rwgen4.js','q-rwgen5.js','q-gen4.js','q-gen3.js'];
+const L=['q-rw.js','q-m.js','q-rw2.js','q-rw3.js','q-rw4.js','q-rw5.js','q-rw6.js','q-rw7.js','q-rw8.js','q-rwgen.js','q-rwgen2.js','q-gen.js','q-gen2.js','q-rwgen3.js','q-rwgen4.js','q-rwgen5.js','q-gen4.js','q-gen3.js'];
 for(const f of L)vm.runInContext(fs.readFileSync(f,'utf8'),c);
 const key=q=>(q.p||'')+'|'+q.q+'|'+JSON.stringify(q.c||q.a);
 const have=new Set(c.window.QX.map(key));

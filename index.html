@@ -299,7 +299,11 @@ const fmt=s=>{s=Math.max(0,s|0);return Math.floor(s/60)+':'+String(s%60).padStar
 const num=v=>{v=String(v).trim().replace(/\s/g,'').replace('−','-');if(!v)return NaN;if(/^-?\d*\.?\d+\/-?\d*\.?\d+$/.test(v)){const[a,b]=v.split('/');return +a/+b}return /^-?\d*\.?\d+$/.test(v)?+v:NaN};
 const dp=v=>{const m=String(v).trim().match(/\.(\d+)$/);return m?m[1].length:0};
 const right=(q,v)=>v==null||v===''?null:q.c?v===q.a:q.a.some(k=>{const d=Math.abs(num(k)-num(v));return d<1e-6||(!Number.isInteger(num(k))&&dp(v)>=3&&d<1e-3)});
-const save=()=>hot?.snapshot(()=>S);
+// 풀던 문제 저장: 아티팩트에서는 hot 스냅샷, GitHub 사이트에서는 이 기기의 localStorage
+const SKEY='psatsat.state';
+const save=()=>{if(hot)return hot.snapshot(()=>S);try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}};
+const loadSaved=()=>{try{return JSON.parse(localStorage.getItem(SKEY)||'{}')}catch(e){return{}}};
+addEventListener('pagehide',()=>{if(S&&!hot)save()});
 /* 일부 그래프는 메모리를 아끼려고 데이터만 저장해 두었다가 화면에 띄울 때 그립니다 */
 const figs=h=>h.replace(/<span class="lfig" data-fig="(\w+)" data-a="([^"]*)"><\/span>/g,(m,k,a)=>{try{return window.FIGR[k](JSON.parse(a.replace(/&quot;/g,'"').replace(/&lt;/g,'<').replace(/&amp;/g,'&')))}catch(e){return ''}});
 
@@ -606,7 +610,7 @@ function start(d){
   S=Object.assign(fresh(),d&&d.view?d:{});
   if(S.mock&&S.view==='gate')gate();else if(S.mock&&S.view==='break')brk();else if(S.view==='test'&&S.ids.length)test();else if(S.view==='result'&&S.res)result('all');else{S.view='home';home()}
 }
-const boot=()=>hot?.ready?hot.ready(start):start(hot?.data??{});
+const boot=()=>hot?.ready?hot.ready(start):start(hot?hot.data??{}:loadSaved());
 if(gated&&!authed())login(boot);else boot();
 // 하루에 한 번 로그인: 날짜가 바뀐 뒤 탭으로 돌아오면 다시 로그인 화면으로. 문제를 푸는 중(시험·모듈 안내·쉬는 시간)에는 끝날 때까지 기다림
 if(gated)document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!['test','gate','break'].includes(S?.view)&&!authed())location.reload()});

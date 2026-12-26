@@ -214,10 +214,21 @@ const _cn={};
 const cnt=(s,exam,dom)=>{const k=s+exam+(dom||'');return _cn[k]??(_cn[k]=QS.filter(q=>q.s===s&&(!dom||q.d===dom)&&(exam==='sat'||q.lv==='both')).length+LZ.filter(f=>f.s===s&&(!dom||f.dom===dom)).reduce((t,f)=>t+(exam==='sat'?f.all:f.ps),0))};
 const hot=window.claude?.hot;
 /* 로그인: GitHub 사이트에서만 묻습니다. 아이디·비밀번호는 저장하지 않고 PBKDF2 해시만 비교합니다(서버가 없는 사이트라 화면을 막는 용도). */
-const AUTH={salt:'685a984110a76043b49f593e8d772bfd',it:200000,h:'5a390096ff84382806e108a20d6c6da6cc0dd3263f981b85470f589a1729e7ee'};
+const AUTH={salt:'2b507d4dd65b649f834b640362ff7616',it:200000,h:'9c7e7b63bf14e78f3643de6f1a3ede2f77f667924f069c987bfbc281ae84d87f'};
 const gated=/\.github\.io$/.test(location.hostname)&&/^[0-9a-f]{64}$/.test(AUTH.h);
-const kdf=async(id,pw)=>{const e=new TextEncoder(),k=await crypto.subtle.importKey('raw',e.encode(id.trim().toLowerCase()+'\n'+pw),'PBKDF2',false,['deriveBits']);const b=await crypto.subtle.deriveBits({name:'PBKDF2',salt:e.encode(AUTH.salt),iterations:AUTH.it,hash:'SHA-256'},k,256);return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')};
-const authed=()=>{try{return localStorage.getItem('psatsat.auth')===AUTH.h}catch(e){return false}};
+const kdf=async(id,pw,salt=AUTH.salt)=>{const e=new TextEncoder(),k=await crypto.subtle.importKey('raw',e.encode(id.trim().toLowerCase()+'\n'+pw),'PBKDF2',false,['deriveBits']);const b=await crypto.subtle.deriveBits({name:'PBKDF2',salt:e.encode(salt),iterations:AUTH.it,hash:'SHA-256'},k,256);return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')};
+/* 사진은 아이디·비밀번호에서 만든 다른 열쇠(AES-GCM)로 암호화되어 있어, 로그인해야만 풀 수 있습니다 */
+const PHOTO={salt:'b5708d07980edbbc467f8e1544d171ab',n:18};
+const authed=()=>{try{return localStorage.getItem('psatsat.auth')===AUTH.h&&!!localStorage.getItem('psatsat.pk')}catch(e){return false}};
+const purl={};let pkey=null;
+async function loadAlbum(){
+  if(!gated)return;
+  try{if(!pkey){const hx=localStorage.getItem('psatsat.pk');if(!hx)return;pkey=await crypto.subtle.importKey('raw',new Uint8Array(hx.match(/../g).map(h=>parseInt(h,16))),'AES-GCM',false,['decrypt'])}}catch(e){return}
+  app.querySelectorAll('.album img[data-p]').forEach(async img=>{const n=img.dataset.p;
+    try{purl[n]=purl[n]||(async()=>{const r=await fetch(`photos/p${n.padStart(2,'0')}.bin`);if(!r.ok)throw 0;const b=new Uint8Array(await r.arrayBuffer());
+      const d=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},pkey,b.slice(12));return URL.createObjectURL(new Blob([d],{type:'image/jpeg'}))})();
+      img.src=await purl[n]}catch(e){delete purl[n];img.closest('figure')?.remove()}});
+}
 function login(go){
   app.innerHTML=`<section class="band top" style="min-height:100vh"><div class="wrap" style="max-width:460px">
    <h1 style="font-size:clamp(26px,6vw,40px)"><span class="nw">Leah's PSAT·SAT 연습실</span></h1>
@@ -231,7 +242,7 @@ function login(go){
   const f=document.getElementById('lf');document.getElementById('lid').focus();
   f.onsubmit=async e=>{e.preventDefault();const btn=f.querySelector('button');btn.disabled=true;
     const h=await kdf(document.getElementById('lid').value,document.getElementById('lpw').value);
-    if(h===AUTH.h){try{localStorage.setItem('psatsat.auth',h)}catch(e){}go()}
+    if(h===AUTH.h){const pk=await kdf(document.getElementById('lid').value,document.getElementById('lpw').value,PHOTO.salt);try{localStorage.setItem('psatsat.auth',h);localStorage.setItem('psatsat.pk',pk)}catch(e){}go()}
     else{document.getElementById('lerr').textContent='아이디 또는 비밀번호가 맞지 않아요.';btn.disabled=false;document.getElementById('lpw').select()}};
 }
 let S;
@@ -370,7 +381,7 @@ const sheetSVG=()=>{
   </g></svg>`};
 
 function seg(group,val,label,cur){return `<button class="seg" data-g="${group}" data-v="${val}" aria-pressed="${cur===val}">${label}</button>`}
-const ALBUM=Array.from({length:18},(_,i)=>`<figure style="--r:${[-6,4,-3,7,-5,3,-7,5,-2,6,-4,2,-6,5,-3,7,-5,3][i]}deg"><img src="photos/p${String(i+1).padStart(2,'0')}.jpg" alt="Leah 사진 ${i+1}" loading="lazy" decoding="async"></figure>`).join('');
+const ALBUM=!gated?'':Array.from({length:18},(_,i)=>`<figure style="--r:${[-6,4,-3,7,-5,3,-7,5,-2,6,-4,2,-6,5,-3,7,-5,3][i]}deg"><img data-p="${i+1}" alt="Leah 사진 ${i+1}" decoding="async"></figure>`).join('');
 function home(){
   const c=S.cfg,h=store.get();
   const ss=c.sec==='both'?['rw','m']:[c.sec];
@@ -388,7 +399,7 @@ function home(){
   </div>
   <p class="note" style="margin-top:12px">모든 문제는 이 페이지를 위해 새로 만든 연습 문제로, 아직 풀지 않은 문제부터 출제합니다. 점수는 정답률로 계산한 대략적인 추정치입니다.</p>
   </div><div>${sheetSVG()}</div></div></section>
-  <section class="band" style="background:var(--soft);padding-bottom:clamp(40px,5vw,64px)"><div class="wrap"><div class="album">${ALBUM}</div></div></section>
+  ${ALBUM?`<section class="band" style="background:var(--soft);padding-bottom:clamp(40px,5vw,64px)"><div class="wrap"><div class="album">${ALBUM}</div></div></section>`:''}
   <section class="band"><div class="wrap grid3">
    <div class="info"><div class="big">${cnt('rw','sat').toLocaleString('en-US')}</div><h3>Reading &amp; Writing</h3><p>어휘, 글의 구조, 정보·추론, 문법·문장부호, 연결어 등 4개 영역. 문제당 약 71초.</p></div>
    <div class="info"><div class="big">${cnt('m','sat').toLocaleString('en-US')}</div><h3>Math</h3><p>대수, 고급 수학, 문제해결·자료 분석, 기하·삼각법 4개 영역. 객관식과 직접 입력형. 문제당 약 95초.</p></div>
@@ -399,9 +410,10 @@ function home(){
    ${h.length?`<div class="hist">${h.map(r=>`<div class="hrow"><div><b>${esc(r.exam)}</b> · ${esc(r.sec)} · ${esc(r.date)}<div class="note">${esc(r.correct)} / ${esc(r.total)} 정답</div></div><div class="big" style="font-size:28px">${esc(r.score)}</div></div>`).join('')}</div>`:`<p class="note">아직 기록이 없어요. 첫 연습을 마치면 이 기기에 점수가 저장됩니다.</p>`}
    ${gated?'<p style="margin-top:24px"><button class="ghost" id="lo">로그아웃</button></p>':''}
   </div></section>`;
-  document.getElementById('lo')?.addEventListener('click',()=>{try{localStorage.removeItem('psatsat.auth')}catch(e){}location.reload()});
+  document.getElementById('lo')?.addEventListener('click',()=>{try{localStorage.removeItem('psatsat.auth');localStorage.removeItem('psatsat.pk')}catch(e){}location.reload()});
   app.querySelectorAll('.seg').forEach(b=>b.onclick=()=>{let v=b.dataset.v;if(v==='true')v=true;if(v==='false')v=false;S.cfg[b.dataset.g]=v;save();home()});
   document.getElementById('start').onclick=()=>S.cfg.n==='mock'?mockStart():begin(pool(S.cfg));
+  loadAlbum();
 }
 
 /* ---------- Test ---------- */

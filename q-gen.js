@@ -15,7 +15,7 @@ const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
 const fr=(a,b)=>{const k=gcd(a,b);return b/k===1?String(a/k):`${a/k}/${b/k}`};
 const pi=n=>n===1?'π':n+'π';
 const money=n=>'$'+n.toFixed(2);
-function mc(right,wrong){const all=[right,...wrong];if(new Set(all).size<4||all.length<4)return null;const c=all.slice(0,4);for(let i=3;i>0;i--){const j=Math.floor(rnd()*(i+1));[c[i],c[j]]=[c[j],c[i]]}return{c,a:c.indexOf(right)}}
+function mc(right,wrong){const all=[...new Set([right,...wrong])];if(all.length<4)return null;const c=all.slice(0,4);for(let i=3;i>0;i--){const j=Math.floor(rnd()*(i+1));[c[i],c[j]]=[c[j],c[i]]}return{c,a:c.indexOf(right)}}
 
 const T=[
 /* ---------- Algebra ---------- */
@@ -113,11 +113,53 @@ const T=[
  return{q:`In right triangle <i>ABC</i>, angle <i>C</i> is the right angle, <i>BC</i> = ${a}, <i>AC</i> = ${b}, and <i>AB</i> = ${c}. What is the value of ${fn} <i>A</i>?`,...o,e:`각 A의 대변 BC = ${a}, 인접변 AC = ${b}, 빗변 AB = ${c}. ${fn} A = ${fn==='sin'?'대변/빗변':fn==='cos'?'인접변/빗변':'대변/인접변'} = ${v}.`}}},
 {id:'par',d:'G',lv:'both',n:5,make(){const a=ri(35,145);if(a===90)return null;const kind=pick(['same','alt','corr']);const v=kind==='same'?180-a:a;
  const nm={same:'a same-side interior angle',alt:'an alternate interior angle',corr:'a corresponding angle'}[kind];
- return{q:`Two parallel lines are cut by a transversal. One of the interior angles formed measures ${a}°. What is the measure, in degrees, of ${nm} to it?`,a:[g(v)],e:kind==='same'?`동측내각의 합은 180° → 180 − ${a} = ${v}.`:`평행선에서 ${kind==='alt'?'엇각':'동위각'}은 크기가 같습니다 → ${v}.`}}}
+ return{q:`Two parallel lines are cut by a transversal. One of the interior angles formed measures ${a}°. What is the measure, in degrees, of ${nm} to it?`,a:[g(v)],e:kind==='same'?`동측내각의 합은 180° → 180 − ${a} = ${v}.`:`평행선에서 ${kind==='alt'?'엇각':'동위각'}은 크기가 같습니다 → ${v}.`}}},
+/* ---------- 추가 템플릿 ---------- */
+{id:'absv',d:'A',lv:'both',n:14,make(){const a=ri(-5,9),b=ri(1,9),ask=pick(['sum','greater']),v=ask==='sum'?2*a:a+b;
+ return{q:`What is ${ask==='sum'?'the sum of the solutions':'the greater solution'} to the equation |${a===0?X:pm(X,a)}| = ${b}?`,a:[g(v)],e:`x ${a>=0?'−':'+'} ${Math.abs(a)} = ${b} 또는 −${b} → x = ${f(a+b)} 또는 ${f(a-b)}. ${ask==='sum'?'합':'더 큰 값'} = ${f(v)}.`}}},
+{id:'tick',d:'A',lv:'both',n:14,make(){const pa=ri(9,18),pc=ri(4,pa-2),na=ri(1,8),nc=ri(1,8),T=pa*na+pc*nc;
+ return{q:`At a museum, adult tickets cost $${pa} and child tickets cost $${pc}. A group bought ${na+nc} tickets for a total of $${T}. How many adult tickets did the group buy?`,a:[g(na)],e:`a + c = ${na+nc}, ${pa}a + ${pc}c = ${T}. c = ${na+nc} − a를 대입: ${pa}a + ${pc}(${na+nc} − a) = ${T} → ${pa-pc}a = ${T-pc*(na+nc)} → a = ${na}.`}}},
+{id:'fpts',d:'A',lv:'both',n:14,make(){const b=ri(-8,10),m=nz(-4,6),p=ri(1,5),r=ri(3,9);if(r===p)return null;
+ return{q:`For the linear function <i>f</i>, <i>f</i>(0) = ${f(b)} and <i>f</i>(${p}) = ${f(b+m*p)}. What is the value of <i>f</i>(${r})?`,a:[g(b+m*r)],e:`기울기 = (${f(b+m*p)} − ${b<0?'('+f(b)+')':b}) ÷ ${p} = ${f(m)} → f(x) = ${ex([[m,'x'],[b,'']])}. f(${r}) = ${f(m*r)} ${b<0?'−':'+'} ${Math.abs(b)} = ${f(b+m*r)}.`}}},
+{id:'interp',d:'A',lv:'both',n:12,make(){const F=pick([10,15,20,25,30,40,50]),r=pick([2,3,4,5,8,12]),ask=rnd()<.5;
+ const ctx=pick([['a phone plan','gigabytes of data used','the cost per gigabyte of data','the fixed monthly fee'],['a taxi ride','miles traveled','the cost per mile','the fixed starting fee'],['renting a kayak','hours rented','the cost per hour','the fixed rental fee']]);
+ const o=mc(ask?ctx[2]:ctx[3],[ask?ctx[3]:ctx[2],'the total cost','the number of '+ctx[1]]);if(!o)return null;
+ return{q:`The total cost <i>C</i>, in dollars, of ${ctx[0]} is given by <i>C</i> = ${r}<i>n</i> + ${F}, where <i>n</i> is the number of ${ctx[1]}. What is the best interpretation of ${ask?r:F} in this context?`,...o,e:`n이 1 늘 때마다 비용이 ${r}달러씩 늘어남 → ${r} = 단위당 비용. n = 0일 때도 내는 ${F}달러 → ${F} = 고정 요금. 질문한 값은 ${ask?r+' (단위당 비용)':F+' (고정 요금)'}.`}}},
+{id:'fracexp',d:'V',lv:'sat',n:10,make(){const c=pick([[8,2,3],[27,2,3],[16,3,4],[16,3,2],[9,3,2],[4,5,2],[25,3,2],[81,3,4],[64,2,3],[32,2,5],[4,3,2],[64,5,6]]),[x,p,q]=c,v=Math.round(x**(p/q));
+ const o=mc(g(x),[g(v),g(x*2),g(x*x)].filter(t=>t!==g(x)));if(!o)return null;
+ return{q:`If ${X} &gt; 0 and ${X}<sup>${p}/${q}</sup> = ${v}, what is the value of ${X}?`,...o,e:`양변을 ${q}/${p}제곱: x = ${v}<sup>${q}/${p}</sup> = (${p===1?v:'<sup>'+p+'</sup>√'+v})<sup>${q}</sup> = ${Math.round(v**(1/p))}<sup>${q}</sup> = ${x}.`}}},
+{id:'rem',d:'V',lv:'sat',n:14,make(){const a=nz(-3,3),b=ri(-5,5),c=ri(-6,6),d=ri(-9,9),v=a**3+b*a*a+c*a+d;
+ return{q:`The polynomial <i>p</i> is defined by <i>p</i>(${X}) = ${ex([[1,'<i>x</i><sup>3</sup>'],[b,X2],[c,X],[d,'']])}. What is the remainder when <i>p</i>(${X}) is divided by ${pm(X,a)}?`,a:[g(v)],e:`나머지 정리: x − (${f(a)})로 나눈 나머지는 p(${f(a)}). p(${f(a)}) = ${f(a**3)} ${b*a*a<0?'−':'+'} ${Math.abs(b*a*a)} ${c*a<0?'−':'+'} ${Math.abs(c*a)} ${d<0?'−':'+'} ${Math.abs(d)} = ${f(v)}.`}}},
+{id:'factor',d:'V',lv:'both',n:14,make(){const p=nz(-7,7),q=nz(-7,7);if(Math.abs(p)===Math.abs(q))return null;const F=(a,b)=>`(${pm(X,-a)})(${pm(X,-b)})`;
+ const o=mc(F(p,q),[F(-p,-q),F(p,-q),F(-p,q)]);if(!o)return null;
+ return{q:`Which expression is equivalent to ${ex([[1,X2],[p+q,X],[p*q,'']])}?`,...o,e:`곱이 ${f(p*q)}, 합이 ${f(p+q)}인 두 수: ${f(p)}와 ${f(q)} → ${F(p,q).replace(/<[^>]+>/g,'')}. 전개해서 확인해 보세요.`}}},
+{id:'sysq',d:'V',lv:'sat',n:12,make(){const c=ri(-5,5),k=ri(-6,6),n=k>c?2:k===c?1:0;const lab=['zero','exactly one','exactly two','infinitely many'];
+ const o=mc(lab[n===2?2:n],lab.filter((_,i)=>i!==(n===2?2:n)));
+ return{q:`${Y} = ${ex([[1,X2],[c,'']])}<br>${Y} = ${f(k)}<br>How many real solutions does the system of equations above have?`,...o,e:`x² ${c<0?'−':'+'} ${Math.abs(c)} = ${f(k)} → x² = ${f(k-c)}. ${k>c?'양수이므로 x = ±√'+(k-c)+' → 해 2개':k===c?'x² = 0 → 해 1개':'음수이므로 실수 해 없음'}. (포물선 꼭짓점의 y = ${f(c)}와 직선 y = ${f(k)}의 위치 비교)`}}},
+{id:'wmean',d:'P',lv:'sat',n:14,make(){const n1=pick([10,12,15,20,25,30]),n2=pick([10,15,20,30,40]),m1=ri(60,95),m2=ri(60,95),tot=n1*m1+n2*m2;if(tot%(n1+n2)||m1===m2)return null;if(n1===n2)return null;const M=tot/(n1+n2);
+ return{q:`In one class, ${n1} students had a mean test score of ${m1}. In another class, ${n2} students had a mean test score of ${m2}. What was the mean test score of all ${n1+n2} students combined?`,a:[g(M)],e:`전체 합 = ${n1}×${m1} + ${n2}×${m2} = ${n1*m1} + ${n2*m2} = ${tot}. ÷ ${n1+n2} = ${M}. (두 평균을 단순 평균하면 ${(m1+m2)/2}로 틀립니다)`}}},
+{id:'pp',d:'P',lv:'both',n:14,make(){const a=pick([10,20,25,40,50,75]),b=pick([10,20,25,40,50,60,80]),N=pick([200,400,500,800,1000,1200,2000]),v=a*b*N/10000;if(!Number.isInteger(v))return null;
+ return{q:`What is ${a}% of ${b}% of ${N}?`,a:[g(v)],e:`${N} × ${b/100} = ${b*N/100}, 그다음 × ${a/100} = ${v}.`}}},
+{id:'conv',d:'P',lv:'both',n:14,make(){const v=pick([24,30,36,40,45,48,54,60,66,72]),m=pick([5,10,15,20,25,30,40,45,50]),d=v*m/60;if(!Number.isInteger(d))return null;
+ return{q:`A train travels at a constant speed of ${v} miles per hour. How many miles does the train travel in ${m} minutes?`,a:[g(d)],e:`${m}분 = ${m}/60시간 → ${v} × ${m}/60 = ${d}마일.`}}},
+{id:'sph',d:'G',lv:'both',n:12,make(){if(rnd()<.5){const r=pick([3,6,9]),V=4*r**3/3;const o=mc(pi(V),[pi(V*3),pi(4*r*r),pi(r**3)].filter(x=>x!==pi(V)));if(!o)return null;
+ return{q:`What is the volume of a sphere with a radius of ${r}?`,...o,e:`V = (4/3)πr³ = (4/3) × ${r**3}π = ${pi(V)}.`}}
+ const r=ri(2,6),h=3*ri(1,4),V=r*r*h/3;const o=mc(pi(V),[pi(r*r*h),pi(r*h),pi(2*V)]);if(!o)return null;
+ return{q:`A right circular cone has a base radius of ${r} and a height of ${h}. What is the volume of the cone?`,...o,e:`V = (1/3)πr²h = (1/3) × ${r*r} × ${h}π = ${pi(V)}. (원기둥 부피 ${pi(r*r*h)}의 1/3)`}}},
+{id:'spec',d:'G',lv:'both',n:14,make(){const s=ri(2,12),k=pick(['3060h','3060l','45h']);
+ const ans=k==='3060h'?g(2*s):k==='3060l'?s+'√3':s+'√2';const o=mc(ans,[g(2*s),s+'√3',s+'√2',s+'√3'===ans?g(s*3):g(s*2+1)].filter((x,i,a)=>x!==ans&&a.indexOf(x)===i).slice(0,3));if(!o)return null;
+ const q=k==='45h'?`Each leg of an isosceles right triangle has length ${s}. What is the length of the hypotenuse?`:`In a 30°-60°-90° triangle, the side opposite the 30° angle has length ${s}. What is the length of ${k==='3060h'?'the hypotenuse':'the side opposite the 60° angle'}?`;
+ return{q,...o,e:k==='45h'?`45-45-90 비 1 : 1 : √2 → 빗변 = ${s}√2.`:`30-60-90 비 1 : √3 : 2 → ${k==='3060h'?'빗변 = 2 × '+s+' = '+2*s:'60° 대변 = '+s+'√3'}.`}}},
+{id:'rad',d:'G',lv:'both',n:12,make(){const D=[30,45,60,90,120,135,150,180,210,240,270,300,315,360],P=d=>{const k=gcd(d,180),a=d/k,b=180/k;return(a===1?'π':a+'π')+(b===1?'':'/'+b)};
+ const d=pick(D),toRad=rnd()<.6;const others=D.filter(x=>x!==d);
+ if(toRad){const o=mc(P(d),[P(others[ri(0,others.length-1)]),P(d*2>360?d/2:d*2),P(d===180?90:180)].filter((x,i,a)=>x!==P(d)&&a.indexOf(x)===i));if(!o||o.c.length<4)return null;return{q:`What is the measure of a ${d}° angle in radians?`,...o,e:`180° = π 라디안 → ${d}° × π/180 = ${P(d)}.`}}
+ return{q:`An angle measures ${P(d)} radians. What is its measure in degrees?`,a:[g(d)],e:`π 라디안 = 180° → ${P(d)} × 180/π = ${d}°.`}}},
+{id:'tarea',d:'G',lv:'both',n:12,make(){const b=ri(3,20),h=ri(2,16);if(b*h%2)return null;const ask=rnd()<.5;
+ return ask?{q:`A triangle has a base of ${b} units and a height of ${h} units. What is the area of the triangle, in square units?`,a:[g(b*h/2)],e:`½ × ${b} × ${h} = ${b*h/2}.`}:{q:`A triangle has an area of ${b*h/2} square units and a base of ${b} units. What is the height of the triangle, in units?`,a:[g(h)],e:`½ × ${b} × h = ${b*h/2} → h = ${b*h} ÷ ${b} = ${h}.`}}}
 ];
 
 const out=[];
-T.forEach((t,ti)=>{const seenQ=new Set();let n=0;for(let s=0;s<400&&n<t.n;s++){rnd=mk(1000*(ti+1)+s*7919);let r=null;try{r=t.make()}catch(e){r=null}if(!r||seenQ.has(r.q))continue;seenQ.add(r.q);n++;
+T.forEach((t,ti)=>{const seenQ=new Set();let n=0;const want=t.n*(t.n>=12?1:3);for(let s=0;s<4000&&n<want;s++){rnd=mk(1000*(ti+1)+s*7919);let r=null;try{r=t.make()}catch(e){r=null}if(!r||seenQ.has(r.q))continue;seenQ.add(r.q);n++;
  out.push(Object.assign({id:`g-${t.id}-${n}`,s:'m',d:t.d,lv:t.lv},r))}});
 window.QX=(window.QX||[]).concat(out);
 })();

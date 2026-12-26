@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PSAT·SAT 연습실</title>
-<meta name="claude:search" content="A practice room for the digital PSAT and SAT. Students pick the test, section, length and timing, then answer Reading and Writing and Math questions with answer elimination, mark-for-review, a question navigator and a math reference sheet. Results show an estimated score, accuracy by skill domain and an explanation for every question. Similar to a Bluebook-style mock test or SAT prep quiz.">
+<meta name="claude:search" content="A practice room for the digital PSAT and SAT with a bank of 200 questions. Students pick the test, section, length and timing, then answer Reading and Writing and Math questions with answer elimination, mark-for-review, a question navigator and a math reference sheet. Results show an estimated score, accuracy by skill domain and an explanation for every question. Similar to a Bluebook-style mock test or SAT prep quiz.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;700&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -115,20 +115,22 @@ dialog::backdrop{background:#0008}
 <body>
 <main id="app"><div class="band top"><h1>PSAT·SAT 연습실</h1><p>불러오는 중…</p></div></main>
 <dialog id="dlg"></dialog>
+<script src="q-rw.js"></script>
+<script src="q-m.js"></script>
 <script>
 {
-const QS=[
+const QS0=[
 /* ---------- Reading & Writing ---------- */
 {id:'r1',s:'rw',d:'Craft & Structure',lv:'both',p:'The botanist\'s field notes were remarkably ______: every leaf measurement was recorded to a tenth of a millimeter, and each observation was dated and signed.',q:'Which choice completes the text with the most logical and precise word or phrase?',c:['meticulous','ambiguous','hasty','ornamental'],a:0,e:'콜론 뒤의 내용(0.1mm 단위 측정, 날짜·서명)은 "꼼꼼함"의 구체적 예시입니다. 따라서 meticulous(세심한)가 정답. ambiguous·hasty는 정반대, ornamental은 장식적이라는 뜻으로 맥락과 무관합니다.'},
 {id:'r2',s:'rw',d:'Craft & Structure',lv:'both',p:'Although critics initially dismissed the novel as derivative, later scholars argued that its blend of regional folklore and science fiction was genuinely ______.',q:'Which choice completes the text with the most logical and precise word or phrase?',c:['conventional','innovative','predictable','obscure'],a:1,e:'Although가 대조를 만듭니다. "derivative(모방적)"라는 초기 평가와 반대되는 말이 필요하므로 innovative(혁신적인)가 정답입니다.'},
 {id:'r3',s:'rw',d:'Craft & Structure',lv:'both',p:'The link between the two incidents was ______ at best; the only thing connecting them was that both had occurred during the same week.',q:'Which choice completes the text with the most logical and precise word or phrase?',c:['robust','deliberate','tenuous','obvious'],a:2,e:'"같은 주에 일어났다는 것뿐"이라는 설명은 연관성이 매우 약하다는 뜻입니다. tenuous(빈약한)가 정답. robust·obvious는 반대 의미입니다.'},
-{id:'r4',s:'rw',d:'Craft & Structure',lv:'both',p:'Researchers long assumed that birds in cities sing louder simply to be heard over traffic. However, one study of great tits found that urban birds also shift their songs to higher pitches, which carry more easily above the low rumble of engines. The finding suggests that birds adjust not only the volume but also the structure of their songs.',q:'Which choice best states the main purpose of the text?',c:['To present a finding that expands an earlier explanation of urban birdsong','To argue that traffic noise is reducing bird populations in cities','To compare the songs of several different bird species','To question whether great tits are able to live in cities'],a:0,e:'기존 가정(크게 운다) → However → 새 발견(음높이도 바꾼다) → 결론(소리 크기뿐 아니라 구조도 바꾼다). 기존 설명을 "확장"하는 구조이므로 A. 개체 수 감소나 여러 종 비교는 언급되지 않습니다.'},
-{id:'r5',s:'rw',d:'Craft & Structure',lv:'sat',p:'<b>Text 1</b><br>Some economists argue that a four-day workweek must reduce productivity, since employees simply have fewer hours in which to complete their tasks.<br><br><b>Text 2</b><br>In a trial involving dozens of companies, researchers found that most firms maintained or even increased their output after switching to a four-day week. Employees reported fewer distractions and greater focus during the hours they did work.',q:'Based on the texts, how would the researchers in Text 2 most likely respond to the economists\' argument in Text 1?',c:['By agreeing that fewer working hours always lead to lower output','By noting that, in their trial, less working time did not necessarily result in lower output','By claiming that productivity cannot be measured accurately','By arguing that five-day workweeks are preferred by most employees'],a:1,e:'Text 1은 "시간이 줄면 생산성도 준다"고 주장하지만, Text 2의 실험에서는 대부분 기업의 산출량이 유지되거나 늘었습니다. 따라서 B. D(직원 선호)는 Text 2에 근거가 없습니다.'},
-{id:'r6',s:'rw',d:'Information & Ideas',lv:'both',p:'Ceramic artist Lena Ortiz builds her vessels from clay she digs near her studio rather than buying processed clay. The local clay is unpredictable: it cracks more often and fires to unexpected colors. Ortiz says these surprises are the point, since each flaw records something about the land the clay came from.',q:'Which choice best states the main idea of the text?',c:['Ortiz prefers processed clay because it is more reliable.','Ortiz values the irregularities of local clay because they connect her work to its place of origin.','Ortiz has stopped making vessels because local clay cracks too often.','Ortiz believes that all ceramic artists should dig their own clay.'],a:1,e:'마지막 문장이 핵심: 결함은 "흙이 온 땅에 대한 무언가를 기록한다". 불규칙성을 장소와의 연결로 소중히 여긴다는 B가 정답. D는 다른 작가 전체로 일반화하여 과장입니다.'},
-{id:'r7',s:'rw',d:'Information & Ideas',lv:'both',p:'A student is comparing recycling rates in two towns.<table><tr><th>Town</th><th>2015</th><th>2020</th></tr><tr><td>Town A</td><td>22%</td><td>31%</td></tr><tr><td>Town B</td><td>18%</td><td>34%</td></tr></table>The student claims that Town B\'s recycling rate grew more than Town A\'s did between 2015 and 2020.',q:'Which choice most effectively uses data from the table to support the student\'s claim?',c:['Town B\'s rate rose by 16 percentage points, while Town A\'s rose by only 9.','Town A had a higher recycling rate than Town B did in 2015.','Both towns had recycling rates above 30% in 2020.','Town A\'s recycling rate in 2020 was 31%.'],a:0,e:'주장은 "증가폭" 비교입니다. B: 18→34(+16), A: 22→31(+9). 두 증가폭을 직접 비교한 A만 주장을 뒷받침합니다. C, D는 사실이지만 증가폭과 무관합니다.'},
-{id:'r8',s:'rw',d:'Information & Ideas',lv:'both',p:'In many deserts, plants known as ephemerals sprout, flower, and set seed within a few weeks after a rare rainfall. Between rains, their seeds may lie dormant in the soil for several years. This pattern suggests that ______',q:'Which choice most logically completes the text?',c:['ephemeral seeds are able to survive long dry periods.','ephemerals grow only in deserts that receive daily rain.','ephemerals are unable to produce seeds.','desert soils contain no seeds between rainfalls.'],a:0,e:'씨앗이 비가 오지 않는 몇 년 동안 휴면 상태로 남는다면, 긴 건조기를 견딜 수 있다는 추론이 자연스럽습니다. B는 "드문 비"와 모순, C·D는 본문과 정면 모순입니다.'},
-{id:'r9',s:'rw',d:'Information & Ideas',lv:'sat',p:'In her poem "Hope is the thing with feathers," Emily Dickinson compares hope to a small bird. A student claims that the speaker presents hope as something that persists even in harsh conditions.',q:'Which quotation from the poem most effectively illustrates the student\'s claim?',c:['"Hope is the thing with feathers"','"That perches in the soul"','"And sweetest – in the Gale – is heard"','"And sings the tune without the words"'],a:2,e:'주장의 핵심은 "가혹한 조건에서도 지속됨"입니다. Gale(강풍) 속에서 가장 달콤하게 들린다는 C만 혹독한 상황을 담고 있습니다. 나머지는 희망을 새에 비유할 뿐 역경을 언급하지 않습니다.'},
-{id:'r10',s:'rw',d:'Information & Ideas',lv:'sat',p:'Historians once believed that the medieval town of Varden declined because of a plague. But tax records show that the town\'s population remained stable during the plague years and fell sharply only after a new trade road bypassed Varden two decades later. Thus, the records suggest that ______',q:'Which choice most logically completes the text?',c:['the plague had a greater effect on Varden than historians had believed.','Varden\'s decline was more likely caused by a shift in trade routes than by disease.','tax records from the medieval period are generally unreliable.','the new trade road increased Varden\'s population.'],a:1,e:'역병 기간엔 인구가 안정적이었고, 무역로가 마을을 우회한 뒤에야 급감했습니다. 쇠퇴의 원인은 질병보다 무역로 변화라는 B가 논리적 결론입니다.'},
+{id:'r4',s:'rw',d:'Craft & Structure',lv:'both',p:'Researchers long assumed that birds in cities sing louder simply to be heard over traffic. However, one study of great tits found that urban birds also shift their songs to higher pitches, which carry more easily above the low rumble of engines. The finding suggests that birds adjust not only the volume but also the structure of their songs.',q:'Which choice best states the main purpose of the text?',c:['To present a finding that expands an earlier explanation of urban birdsong','To argue that traffic noise is reducing bird populations in cities','To compare the songs of several different bird species','To question whether great tits are able to live in cities'],a:0,e:'기존 가정(크게 운다) → However → 새 발견(음높이도 바꾼다) → 결론(소리 크기뿐 아니라 구조도 바꾼다). 기존 설명을 "확장"하는 구조이므로 {0}. 개체 수 감소나 여러 종 비교는 언급되지 않습니다.'},
+{id:'r5',s:'rw',d:'Craft & Structure',lv:'sat',p:'<b>Text 1</b><br>Some economists argue that a four-day workweek must reduce productivity, since employees simply have fewer hours in which to complete their tasks.<br><br><b>Text 2</b><br>In a trial involving dozens of companies, researchers found that most firms maintained or even increased their output after switching to a four-day week. Employees reported fewer distractions and greater focus during the hours they did work.',q:'Based on the texts, how would the researchers in Text 2 most likely respond to the economists\' argument in Text 1?',c:['By agreeing that fewer working hours always lead to lower output','By noting that, in their trial, less working time did not necessarily result in lower output','By claiming that productivity cannot be measured accurately','By arguing that five-day workweeks are preferred by most employees'],a:1,e:'Text 1은 "시간이 줄면 생산성도 준다"고 주장하지만, Text 2의 실험에서는 대부분 기업의 산출량이 유지되거나 늘었습니다. 따라서 {1}. {3}(직원 선호)는 Text 2에 근거가 없습니다.'},
+{id:'r6',s:'rw',d:'Information & Ideas',lv:'both',p:'Ceramic artist Lena Ortiz builds her vessels from clay she digs near her studio rather than buying processed clay. The local clay is unpredictable: it cracks more often and fires to unexpected colors. Ortiz says these surprises are the point, since each flaw records something about the land the clay came from.',q:'Which choice best states the main idea of the text?',c:['Ortiz prefers processed clay because it is more reliable.','Ortiz values the irregularities of local clay because they connect her work to its place of origin.','Ortiz has stopped making vessels because local clay cracks too often.','Ortiz believes that all ceramic artists should dig their own clay.'],a:1,e:'마지막 문장이 핵심: 결함은 "흙이 온 땅에 대한 무언가를 기록한다". 불규칙성을 장소와의 연결로 소중히 여긴다는 {1}가 정답. {3}는 다른 작가 전체로 일반화하여 과장입니다.'},
+{id:'r7',s:'rw',d:'Information & Ideas',lv:'both',p:'A student is comparing recycling rates in two towns.<table><tr><th>Town</th><th>2015</th><th>2020</th></tr><tr><td>Town A</td><td>22%</td><td>31%</td></tr><tr><td>Town B</td><td>18%</td><td>34%</td></tr></table>The student claims that Town B\'s recycling rate grew more than Town A\'s did between 2015 and 2020.',q:'Which choice most effectively uses data from the table to support the student\'s claim?',c:['Town B\'s rate rose by 16 percentage points, while Town A\'s rose by only 9.','Town A had a higher recycling rate than Town B did in 2015.','Both towns had recycling rates above 30% in 2020.','Town A\'s recycling rate in 2020 was 31%.'],a:0,e:'주장은 "증가폭" 비교입니다. B: 18→34(+16), A: 22→31(+9). 두 증가폭을 직접 비교한 {0}만 주장을 뒷받침합니다. {2}, {3}는 사실이지만 증가폭과 무관합니다.'},
+{id:'r8',s:'rw',d:'Information & Ideas',lv:'both',p:'In many deserts, plants known as ephemerals sprout, flower, and set seed within a few weeks after a rare rainfall. Between rains, their seeds may lie dormant in the soil for several years. This pattern suggests that ______',q:'Which choice most logically completes the text?',c:['ephemeral seeds are able to survive long dry periods.','ephemerals grow only in deserts that receive daily rain.','ephemerals are unable to produce seeds.','desert soils contain no seeds between rainfalls.'],a:0,e:'씨앗이 비가 오지 않는 몇 년 동안 휴면 상태로 남는다면, 긴 건조기를 견딜 수 있다는 추론이 자연스럽습니다. {1}는 "드문 비"와 모순, {2}·{3}는 본문과 정면 모순입니다.'},
+{id:'r9',s:'rw',d:'Information & Ideas',lv:'sat',p:'In her poem "Hope is the thing with feathers," Emily Dickinson compares hope to a small bird. A student claims that the speaker presents hope as something that persists even in harsh conditions.',q:'Which quotation from the poem most effectively illustrates the student\'s claim?',c:['"Hope is the thing with feathers"','"That perches in the soul"','"And sweetest – in the Gale – is heard"','"And sings the tune without the words"'],a:2,e:'주장의 핵심은 "가혹한 조건에서도 지속됨"입니다. Gale(강풍) 속에서 가장 달콤하게 들린다는 {2}만 혹독한 상황을 담고 있습니다. 나머지는 희망을 새에 비유할 뿐 역경을 언급하지 않습니다.'},
+{id:'r10',s:'rw',d:'Information & Ideas',lv:'sat',p:'Historians once believed that the medieval town of Varden declined because of a plague. But tax records show that the town\'s population remained stable during the plague years and fell sharply only after a new trade road bypassed Varden two decades later. Thus, the records suggest that ______',q:'Which choice most logically completes the text?',c:['the plague had a greater effect on Varden than historians had believed.','Varden\'s decline was more likely caused by a shift in trade routes than by disease.','tax records from the medieval period are generally unreliable.','the new trade road increased Varden\'s population.'],a:1,e:'역병 기간엔 인구가 안정적이었고, 무역로가 마을을 우회한 뒤에야 급감했습니다. 쇠퇴의 원인은 질병보다 무역로 변화라는 {1}가 논리적 결론입니다.'},
 {id:'r11',s:'rw',d:'Standard English Conventions',lv:'both',p:'The museum\'s newest exhibit features artifacts from three ______ Egypt, Peru, and China.',q:'Which choice completes the text so that it conforms to the conventions of Standard English?',c:['civilizations:','civilizations,','civilizations;','civilizations'],a:0,e:'완전한 독립절 뒤에서 구체적 목록을 소개할 때는 콜론(:)을 씁니다. 세미콜론 뒤에는 독립절이 와야 하는데 "Egypt, Peru, and China"는 절이 아닙니다.'},
 {id:'r12',s:'rw',d:'Standard English Conventions',lv:'both',p:'Kenyan environmentalist Wangari Maathai founded the Green Belt Movement in ______ the organization has since planted tens of millions of trees.',q:'Which choice completes the text so that it conforms to the conventions of Standard English?',c:['1977,','1977;','1977','1977 and'],a:1,e:'앞뒤 모두 독립절입니다. 두 독립절은 세미콜론으로 잇습니다. 쉼표만 쓰면 comma splice, 아무것도 없으면 run-on, "and"만 쓰려면 앞에 쉼표가 필요합니다.'},
 {id:'r13',s:'rw',d:'Standard English Conventions',lv:'both',p:'The collection of rare manuscripts, which scholars from around the world visit each year, ______ housed in a climate-controlled vault.',q:'Which choice completes the text so that it conforms to the conventions of Standard English?',c:['are','were','is','have been'],a:2,e:'주어는 manuscripts가 아니라 단수 명사 "The collection"입니다. 삽입절(which…year)을 지우고 보면 "The collection … is housed". 현재 시제 단수 동사 is가 정답.'},
@@ -137,7 +139,7 @@ const QS=[
 {id:'r16',s:'rw',d:'Standard English Conventions',lv:'sat',p:'Having studied the region\'s migration patterns for a decade, ______',q:'Which choice completes the text so that it conforms to the conventions of Standard English?',c:['the data finally made sense to Dr. Ruiz.','Dr. Ruiz finally understood the data.','the patterns finally became clear.','it was finally clear to Dr. Ruiz what the data meant.'],a:1,e:'분사구문 "Having studied…"의 주어는 연구를 한 사람이어야 합니다. 쉼표 바로 뒤에 Dr. Ruiz가 와야 dangling modifier(현수 수식어) 오류가 없습니다.'},
 {id:'r17',s:'rw',d:'Expression of Ideas',lv:'both',p:'The city\'s new bike lanes were expected to reduce car traffic on Main Avenue. ______ car traffic on the avenue actually rose by 4 percent during the first year.',q:'Which choice completes the text with the most logical transition?',c:['Similarly,','Consequently,','However,','For example,'],a:2,e:'"줄어들 것으로 예상" → "실제로는 늘었다". 기대와 결과가 반대이므로 대조의 However가 정답입니다.'},
 {id:'r18',s:'rw',d:'Expression of Ideas',lv:'both',p:'In the 1950s, geologist Marie Tharp used ocean-depth data to map a deep rift valley running along the Mid-Atlantic Ridge. ______ her maps provided key evidence for the theory that Earth\'s continents slowly move apart.',q:'Which choice completes the text with the most logical transition?',c:['Nevertheless,','In this way,','Instead,','Meanwhile,'],a:1,e:'첫 문장(열곡 지도 작성)이 두 번째 문장(대륙 이동설의 증거)으로 이어지는 방법·결과 관계입니다. "In this way"가 정답. Nevertheless·Instead는 대조라 맞지 않습니다.'},
-{id:'r19',s:'rw',d:'Expression of Ideas',lv:'sat',p:'While researching a topic, a student has taken the following notes:<ul><li>Mercury is the closest planet to the Sun.</li><li>Its surface temperature ranges from about −180°C to 430°C.</li><li>Venus is the second planet from the Sun.</li><li>Its thick carbon dioxide atmosphere traps heat.</li><li>Venus\'s average surface temperature is about 465°C.</li></ul>',q:'The student wants to emphasize a surprising difference between the two planets. Which choice most effectively uses relevant information from the notes to accomplish this goal?',c:['Mercury is the closest planet to the Sun, and Venus is the second closest.','Although Venus is farther from the Sun than Mercury is, its heat-trapping atmosphere gives it an average surface temperature (about 465°C) higher than Mercury\'s maximum (about 430°C).','Venus has a thick atmosphere made mostly of carbon dioxide.','Mercury\'s surface temperature can drop to about −180°C.'],a:1,e:'목표는 "놀라운 차이" 강조입니다. 태양에서 더 먼데도 더 뜨겁다는 역설을 Although로 대비하고 두 수치를 함께 제시한 B만 목표를 달성합니다.'},
+{id:'r19',s:'rw',d:'Expression of Ideas',lv:'sat',p:'While researching a topic, a student has taken the following notes:<ul><li>Mercury is the closest planet to the Sun.</li><li>Its surface temperature ranges from about −180°C to 430°C.</li><li>Venus is the second planet from the Sun.</li><li>Its thick carbon dioxide atmosphere traps heat.</li><li>Venus\'s average surface temperature is about 465°C.</li></ul>',q:'The student wants to emphasize a surprising difference between the two planets. Which choice most effectively uses relevant information from the notes to accomplish this goal?',c:['Mercury is the closest planet to the Sun, and Venus is the second closest.','Although Venus is farther from the Sun than Mercury is, its heat-trapping atmosphere gives it an average surface temperature (about 465°C) higher than Mercury\'s maximum (about 430°C).','Venus has a thick atmosphere made mostly of carbon dioxide.','Mercury\'s surface temperature can drop to about −180°C.'],a:1,e:'목표는 "놀라운 차이" 강조입니다. 태양에서 더 먼데도 더 뜨겁다는 역설을 Although로 대비하고 두 수치를 함께 제시한 {1}만 목표를 달성합니다.'},
 {id:'r20',s:'rw',d:'Expression of Ideas',lv:'both',p:'Octopuses can change the color of their skin in a fraction of a second. ______ some species can also alter the texture of their skin, raising small bumps to mimic rocks or coral.',q:'Which choice completes the text with the most logical transition?',c:['In addition,','In contrast,','As a result,','Even so,'],a:0,e:'색 변화에 이어 질감 변화라는 또 다른 능력을 덧붙이고 있습니다. 추가를 나타내는 In addition이 정답입니다.'},
 /* ---------- Math ---------- */
 {id:'m1',s:'m',d:'Algebra',lv:'both',q:'If 3<i>x</i> + 7 = 22, what is the value of 6<i>x</i> − 5?',c:['20','25','30','35'],a:1,e:'3x = 15 → x = 5. 따라서 6x − 5 = 30 − 5 = 25. (요령: 6x = 2·3x = 30으로 바로 계산할 수도 있습니다.)'},
@@ -166,6 +168,10 @@ const QS=[
 {id:'m24',s:'m',d:'Geometry & Trigonometry',lv:'sat',q:'In right triangle <i>ABC</i>, angle <i>C</i> is the right angle and sin <i>A</i> = 3/5. What is the value of cos <i>A</i>?',c:['3/4','4/5','5/4','5/3'],a:1,e:'sin A = 대변/빗변 = 3/5 → 대변 3, 빗변 5, 인접변 4 (3-4-5). cos A = 인접변/빗변 = 4/5.'},
 {id:'m25',s:'m',d:'Geometry & Trigonometry',lv:'sat',q:'The equation of a circle in the <i>xy</i>-plane is (<i>x</i> − 2)<sup>2</sup> + (<i>y</i> + 1)<sup>2</sup> = 25. What is the radius of the circle?',c:['5','12.5','25','√2'],a:0,e:'원의 방정식 (x − h)² + (y − k)² = r²에서 r² = 25 → r = 5. 중심은 (2, −1).'}
 ];
+const DC={C:'Craft & Structure',I:'Information & Ideas',S:'Standard English Conventions',E:'Expression of Ideas',A:'Algebra',V:'Advanced Math',P:'Problem Solving & Data',G:'Geometry & Trigonometry'};
+const ST={W:'Which choice completes the text with the most logical and precise word or phrase?',SE:'Which choice completes the text so that it conforms to the conventions of Standard English?',T:'Which choice completes the text with the most logical transition?',L:'Which choice most logically completes the text?'};
+const QS=QS0.concat(window.QX||[]).map(q=>Object.assign({},q,{d:DC[q.d]||q.d,q:ST[q.q]||q.q}));
+const MOD={rw:27,m:22};
 const DOMS={rw:['Craft & Structure','Information & Ideas','Standard English Conventions','Expression of Ideas'],m:['Algebra','Advanced Math','Problem Solving & Data','Geometry & Trigonometry']};
 const KO={'Craft & Structure':'어휘·글의 구조','Information & Ideas':'정보·추론','Standard English Conventions':'문법·문장부호','Expression of Ideas':'표현·연결어','Algebra':'대수','Advanced Math':'고급 수학','Problem Solving & Data':'문제해결·자료','Geometry & Trigonometry':'기하·삼각법'};
 const SEC={rw:'Reading & Writing',m:'Math'};
@@ -175,9 +181,10 @@ const app=document.getElementById('app'),dlg=document.getElementById('dlg');
 const byId=Object.fromEntries(QS.map(q=>[q.id,q]));
 const hot=window.claude?.hot;
 let S;
-const fresh=()=>({view:'home',cfg:{exam:'sat',sec:'both',n:'short',timed:true},ids:[],i:0,ans:{},x:{},f:{},left:0,res:null});
+const fresh=()=>({view:'home',cfg:{exam:'sat',sec:'both',n:'short',timed:true},ids:[],i:0,ans:{},x:{},f:{},o:{},left:0,res:null});
 
 const store={get(){try{return JSON.parse(localStorage.getItem('psatsat.hist')||'[]')}catch(e){return[]}},add(r){try{const h=store.get();h.unshift(r);localStorage.setItem('psatsat.hist',JSON.stringify(h.slice(0,12)))}catch(e){}}};
+const seen={get(){try{return JSON.parse(localStorage.getItem('psatsat.seen')||'{}')}catch(e){return{}}},add(ids){try{const m=seen.get();ids.forEach(i=>m[i]=(m[i]||0)+1);localStorage.setItem('psatsat.seen',JSON.stringify(m))}catch(e){}}};
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=s=>{s=Math.max(0,s|0);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
@@ -185,15 +192,21 @@ const num=v=>{v=String(v).trim().replace(/\s/g,'').replace('−','-');if(!v)retu
 const right=(q,v)=>v==null||v===''?null:q.c?v===q.a:q.a.some(k=>Math.abs(num(k)-num(v))<1e-6);
 const save=()=>hot?.snapshot(()=>S);
 
+const avail=(cfg,s)=>QS.filter(q=>q.s===s&&(cfg.exam==='sat'||q.lv==='both')).length;
+const howMany=(cfg,s)=>Math.min(avail(cfg,s),cfg.n==='short'?10:cfg.n==='module'?MOD[s]:1e9);
+const isNum=t=>/^[$−\-]?[\d.,/√π ]+(%| cubic inches)?$/.test(t.replace(/<[^>]+>/g,''));
+const val=t=>{t=t.replace(/<[^>]+>/g,'').replace('−','-').replace(/[$%, a-z]/g,'');if(t.includes('/')){const[a,b]=t.split('/');return +a/+b}return parseFloat(t)};
+function perm(q){const o=[0,1,2,3];if(q.c.every(isNum)&&q.c.every(t=>!isNaN(val(t))&&!/[√π]/.test(t)))return o.sort((a,b)=>val(q.c[a])-val(q.c[b]));if(q.c.some(t=>/[√π]/.test(t)))return o;return shuffle(o)}
+const ord=id=>S.o?.[id]||[0,1,2,3];
 function pool(cfg){
   const secs=cfg.sec==='both'?['rw','m']:[cfg.sec];
   let out=[];
   for(const s of secs){
     let p=QS.filter(q=>q.s===s&&(cfg.exam==='sat'||q.lv==='both'));
-    p=shuffle(p);
-    if(cfg.n==='short')p=p.slice(0,10);
-    // keep each section's questions grouped, easier-first order by domain mix
-    out=out.concat(p.map(q=>q.id));
+    const sn=seen.get();
+    p=shuffle(p).sort((a,b)=>(sn[a.id]||0)-(sn[b.id]||0));
+    const k=howMany(cfg,s);
+    out=out.concat(shuffle(p.slice(0,k)).map(q=>q.id));
   }
   return out;
 }
@@ -223,20 +236,20 @@ const sheetSVG=()=>{
 function seg(group,val,label,cur){return `<button class="seg" data-g="${group}" data-v="${val}" aria-pressed="${cur===val}">${label}</button>`}
 function home(){
   const c=S.cfg,h=store.get();
-  const avail=s=>QS.filter(q=>q.s===s&&(c.exam==='sat'||q.lv==='both')).length;
-  const total=(c.sec==='both'?['rw','m']:[c.sec]).reduce((t,s)=>t+(c.n==='short'?Math.min(10,avail(s)):avail(s)),0);
-  const mins=Math.round((c.sec==='both'?['rw','m']:[c.sec]).reduce((t,s)=>t+(c.n==='short'?Math.min(10,avail(s)):avail(s))*PER[s],0)/60);
+  const ss=c.sec==='both'?['rw','m']:[c.sec];
+  const total=ss.reduce((t,s)=>t+howMany(c,s),0);
+  const mins=Math.round(ss.reduce((t,s)=>t+howMany(c,s)*PER[s],0)/60);
   app.innerHTML=`<section class="band top"><div class="wrap hero"><div>
   <h1>PSAT·SAT 연습실</h1>
   <p>디지털 SAT와 PSAT 형식의 Reading &amp; Writing, Math 문제를 실제 시험처럼 시간을 재며 풀어 보세요. 끝나면 예상 점수와 영역별 정답률, 모든 문제의 해설을 보여 줍니다.</p>
   <div class="setup">
    <div class="row"><span class="lab">시험</span>${seg('exam','sat','SAT',c.exam)}${seg('exam','psat','PSAT 10 / NMSQT',c.exam)}</div>
    <div class="row"><span class="lab">과목</span>${seg('sec','both','전체',c.sec)}${seg('sec','rw','Reading &amp; Writing',c.sec)}${seg('sec','m','Math',c.sec)}</div>
-   <div class="row"><span class="lab">분량</span>${seg('n','short','과목당 10문제',c.n)}${seg('n','all','전체 문제',c.n)}</div>
+   <div class="row"><span class="lab">분량</span>${seg('n','short','과목당 10문제',c.n)}${seg('n','module','실전 1모듈 (R&amp;W 27 · Math 22)',c.n)}${seg('n','all','전체 문제',c.n)}</div>
    <div class="row"><span class="lab">시간</span>${seg('timed',true,'실전 시간 적용',c.timed)}${seg('timed',false,'시간 제한 없음',c.timed)}</div>
    <div class="row"><button class="go" id="start">시작하기 · ${total}문제${c.timed?` · ${mins}분`:''}</button></div>
   </div>
-  <p class="note" style="margin-top:12px">모든 문제는 이 페이지를 위해 새로 만든 연습 문제이며, 점수는 정답률로 계산한 대략적인 추정치입니다.</p>
+  <p class="note" style="margin-top:12px">모든 문제는 이 페이지를 위해 새로 만든 연습 문제로, 아직 풀지 않은 문제부터 출제합니다. 점수는 정답률로 계산한 대략적인 추정치입니다.</p>
   </div><div>${sheetSVG()}</div></div></section>
   <section class="band"><div class="wrap grid3">
    <div class="info"><div class="big">${QS.filter(q=>q.s==='rw').length}</div><h3>Reading &amp; Writing</h3><p>어휘, 글의 구조, 정보·추론, 문법·문장부호, 연결어 등 4개 영역. 문제당 약 71초.</p></div>
@@ -254,7 +267,7 @@ function home(){
 /* ---------- Test ---------- */
 let tick=null;
 function begin(ids){
-  S.ids=ids;S.i=0;S.ans={};S.x={};S.f={};S.res=null;S.view='test';
+  S.ids=ids;S.i=0;S.ans={};S.x={};S.f={};S.res=null;S.view='test';S.o={};ids.forEach(id=>{if(byId[id].c)S.o[id]=perm(byId[id])});
   S.left=S.cfg.timed?ids.reduce((t,id)=>t+PER[byId[id].s],0):0;
   save();test();scrollTo(0,0);
 }
@@ -267,7 +280,7 @@ function startClock(){
 function test(){
   const q=byId[S.ids[S.i]],v=S.ans[q.id],xs=S.x[q.id]||[],n=S.ids.length;
   const exam=S.cfg.exam==='sat'?'SAT':'PSAT';
-  const ch=q.c?`<div class="ch">${q.c.map((t,k)=>`<div class="opt${xs.includes(k)?' x':''}"><button class="pick" data-k="${k}" aria-pressed="${v===k}"><b>${L[k]}</b><span>${t}</span></button><button class="strike" data-s="${k}" aria-label="${L[k]} 지우기" title="보기 지우기">✕</button></div>`).join('')}</div>`
+  const ch=q.c?`<div class="ch">${ord(q.id).map((k,pos)=>`<div class="opt${xs.includes(k)?' x':''}"><button class="pick" data-k="${k}" aria-pressed="${v===k}"><b>${L[pos]}</b><span>${q.c[k]}</span></button><button class="strike" data-s="${k}" aria-label="${L[pos]} 지우기" title="보기 지우기">✕</button></div>`).join('')}</div>`
    :`<div class="gi"><label for="gi">답 입력 (분수 3/4, 소수, 음수 가능)</label><input id="gi" inputmode="text" autocomplete="off" maxlength="6" value="${esc(v??'')}"></div>`;
   app.innerHTML=`<div class="bar"><span class="t">${exam} · ${SEC[q.s]}</span>${S.cfg.timed?`<span class="clock${S.left<=300?' low':''}" id="clk">${fmt(S.left)}</span>`:''}${q.s==='m'?'<button id="refb">공식표</button>':''}<button id="quit">나가기</button></div>
   <div class="qwrap${q.p?'':' solo'}">${q.p?`<div class="pass">${q.p}</div>`:''}
@@ -312,7 +325,7 @@ function finish(){
     dom[q.d]=dom[q.d]||{c:0,t:0};dom[q.d].t++;if(ok)dom[q.d].c++}
   const sc={};for(const s of secs)sc[s]=Math.round((min+(max-min)*per[s].c/per[s].t)/10)*10;
   const total=secs.reduce((t,s)=>t+sc[s],0),correct=secs.reduce((t,s)=>t+per[s].c,0);
-  S.res={sc,per,dom,total,correct,secs};S.view='result';
+  S.res={sc,per,dom,total,correct,secs};S.view='result';seen.add(S.ids);
   const d=new Date();
   store.add({exam:exam==='sat'?'SAT':'PSAT',sec:secs.length>1?'전체':SEC[secs[0]],date:`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`,score:secs.length>1?total:`${sc[secs[0]]}`,correct,total:S.ids.length});
   save();result('all');scrollTo(0,0);
@@ -322,7 +335,8 @@ function result(filter){
   const range=S.cfg.exam==='sat'?(both?'400–1600':'200–800'):(both?'320–1520':'160–760');
   const list=S.ids.map((id,k)=>({q:byId[id],k,v:S.ans[id],ok:right(byId[id],S.ans[id])})).filter(o=>filter==='all'||(filter==='wrong'&&o.ok!==true)||(filter==='flag'&&S.f[o.q.id]));
   const wrong=S.ids.filter(id=>right(byId[id],S.ans[id])!==true);
-  const show=(q,v)=>v==null||v===''?'무응답':q.c?L[v]:esc(v);
+  const let_=(q,k)=>L[ord(q.id).indexOf(k)];
+  const show=(q,v)=>v==null||v===''?'무응답':q.c?let_(q,v):esc(v);
   app.innerHTML=`<section class="band top"><div class="wrap score"><div>
    <p class="note" style="margin:0 0 8px">${exam} 연습 결과 · 예상 점수 (${range})</p>
    <div class="total">${both?R.total:R.sc[R.secs[0]]}</div>
@@ -332,8 +346,8 @@ function result(filter){
   <section class="band"><div class="wrap">
    <div class="row" style="justify-content:space-between"><h2>문제별 해설</h2><div class="row">${wrong.length?`<button class="mv sub" id="retry">틀린 ${wrong.length}문제 다시 풀기</button>`:''}<button class="mv" id="again">새 연습</button></div></div>
    <div class="filt">${[['all','전체'],['wrong','틀린 문제'],['flag','표시한 문제']].map(f=>`<button class="seg" style="color:var(--ink);border-color:var(--line)" data-f="${f[0]}" aria-pressed="${filter===f[0]}">${f[1]}</button>`).join('')}</div>
-   <div class="rev">${list.length?list.map(o=>`<details class="ri"${o.ok!==true&&filter!=='all'?' open':''}><summary><span class="mark ${o.ok===true?'o':o.ok===false?'w':'s'}">${o.ok===true?'✓':o.ok===false?'✕':'–'}</span><span><b>${o.k+1}.</b> ${SEC[o.q.s]} · ${KO[o.q.d]}<br><span class="note">내 답 ${show(o.q,o.v)} · 정답 ${o.q.c?L[o.q.a]:esc(o.q.a[0])}</span></span></summary>
-    <div class="body">${o.q.p?`<div class="ps">${o.q.p}</div>`:''}<p><b>${o.q.q}</b></p>${o.q.c?`<ol type="A">${o.q.c.map((t,k)=>`<li style="${k===o.q.a?'color:var(--ok);font-weight:700':k===o.v?'color:var(--bad);text-decoration:line-through':''}">${t}</li>`).join('')}</ol>`:''}<div class="exp"><b>해설</b> ${o.q.e}</div></div></details>`).join(''):'<p class="note">해당하는 문제가 없어요.</p>'}</div>
+   <div class="rev">${list.length?list.map(o=>`<details class="ri"${o.ok!==true&&filter!=='all'?' open':''}><summary><span class="mark ${o.ok===true?'o':o.ok===false?'w':'s'}">${o.ok===true?'✓':o.ok===false?'✕':'–'}</span><span><b>${o.k+1}.</b> ${SEC[o.q.s]} · ${KO[o.q.d]}<br><span class="note">내 답 ${show(o.q,o.v)} · 정답 ${o.q.c?let_(o.q,o.q.a):esc(o.q.a[0])}</span></span></summary>
+    <div class="body">${o.q.p?`<div class="ps">${o.q.p}</div>`:''}<p><b>${o.q.q}</b></p>${o.q.c?`<ol type="A">${ord(o.q.id).map(k=>[o.q.c[k],k]).map(([t,k])=>`<li style="${k===o.q.a?'color:var(--ok);font-weight:700':k===o.v?'color:var(--bad);text-decoration:line-through':''}">${t}</li>`).join('')}</ol>`:''}<div class="exp"><b>해설</b> ${o.q.e.replace(/\{([0-3])\}/g,(_,k)=>let_(o.q,+k))}</div></div></details>`).join(''):'<p class="note">해당하는 문제가 없어요.</p>'}</div>
   </div></section>`;
   app.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>result(b.dataset.f));
   document.getElementById('again').onclick=()=>{S=Object.assign(fresh(),{cfg:S.cfg});save();home();scrollTo(0,0)};
@@ -343,7 +357,7 @@ function result(filter){
 addEventListener('keydown',e=>{
   if(S?.view!=='test'||dlg.open||e.target.tagName==='INPUT'||e.metaKey||e.ctrlKey||e.altKey)return;
   const k=e.key.toUpperCase();
-  if('ABCD'.includes(k)&&k.length===1){const b=app.querySelector(`.pick[data-k="${L.indexOf(k)}"]`);if(b){b.click();e.preventDefault()}}
+  if('ABCD'.includes(k)&&k.length===1){const b=app.querySelectorAll('.pick')[L.indexOf(k)];if(b){b.click();e.preventDefault()}}
   else if(e.key==='ArrowRight'&&S.i<S.ids.length-1){S.i++;save();test()}
   else if(e.key==='ArrowLeft'&&S.i>0){S.i--;save();test()}
 });

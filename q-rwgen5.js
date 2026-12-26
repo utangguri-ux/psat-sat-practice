@@ -12,7 +12,7 @@ const an=w=>/^[aeiou]/i.test(w)?'an':'a';
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const out=[],seenK=new Set();
 /* 유형마다 시드를 새로 정하고, 같은 문제(지문·질문·보기)가 나오면 건너뜁니다. */
-function gen(pre,want,seed,fn){rnd=mk(seed);let n=0;for(let t=0;t<want*40&&n<want;t++){const o=fn(n);if(!o)continue;const k=o.p+'|'+o.q+'|'+o.c.join('|');if(seenK.has(k))continue;
+function gen(pre,want,seed,fn){window.RMK=window.RMK||{};window.RMK[pre]={run:(sd,i)=>{rnd=mk(sd);let o=null;try{o=fn(i)}catch(e){}return o}};rnd=mk(seed);let n=0;for(let t=0;t<want*40&&n<want;t++){const o=fn(n);if(!o)continue;const k=o.p+'|'+o.q+'|'+o.c.join('|');if(seenK.has(k))continue;
  if(new Set(o.c).size<4)continue;seenK.add(k);n++;out.push(Object.assign({id:`g-${pre}-${n}`,s:'rw',a:0},o))}}
 
 const FN=['Ana','Leo','Mira','Tomas','Priya','Kenji','Sofia','Daniel','Amara','Yusuf','Elena','Marcus','Ines','Hana','Omar','Clara','Ravi','Nadia','Felix','Lucia','Jonah','Aiko','Mateo','Zara','Samuel','Leila','Victor','Rosa','Theo','Noor'];

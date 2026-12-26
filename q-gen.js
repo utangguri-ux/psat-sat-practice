@@ -159,6 +159,8 @@ const T=[
 ];
 
 const out=[];
+/* 나중에 필요할 때 문제를 만들 수 있도록 템플릿을 공개합니다 (q-lazy.js) */
+window.QMK=Object.assign(window.QMK||{},Object.fromEntries(T.map(t=>[t.id,{d:t.d,lv:t.lv,run:seed=>{rnd=mk(seed);let r=null;try{r=t.make()}catch(e){}return r}}])));
 T.forEach((t,ti)=>{const seenQ=new Set();let n=0;const want=560;let last=0;for(let s=0;s<60000&&n<want&&s-last<3000;s++){rnd=mk(1000*(ti+1)+s*7919);let r=null;try{r=t.make()}catch(e){r=null}if(!r||seenQ.has(r.q))continue;seenQ.add(r.q);n++;last=s;
  out.push(Object.assign({id:`g-${t.id}-${n}`,s:'m',d:t.d,lv:t.lv},r))}});
 const key=q=>(q.p||'')+q.q,have=new Set((window.QX||[]).map(key));

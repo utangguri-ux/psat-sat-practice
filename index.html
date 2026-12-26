@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Leah's PSAT·SAT 연습실</title>
-<meta name="claude:search" content="A practice room for the digital PSAT and SAT with a bank of more than 100,000 questions. Students pick the test, section, length and timing, then answer Reading and Writing and Math questions with answer elimination, mark-for-review, a question navigator and a math reference sheet. Results show an estimated score, accuracy by skill domain and an explanation for every question. Similar to a Bluebook-style mock test or SAT prep quiz.">
+<meta name="claude:search" content="A practice room for the digital PSAT and SAT with a bank of more than 200,000 questions. Students pick the test, section, length and timing, then answer Reading and Writing and Math questions with answer elimination, mark-for-review, a question navigator and a math reference sheet. Results show an estimated score, accuracy by skill domain and an explanation for every question. Similar to a Bluebook-style mock test or SAT prep quiz.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;700&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -134,6 +134,8 @@ dialog::backdrop{background:#0008}
 <script src="q-rwgen5.js"></script>
 <script src="q-gen4.js"></script>
 <script src="q-gen3.js"></script>
+<script src="q-lazy-cfg.js"></script>
+<script src="q-lazy.js"></script>
 <script>
 {
 const QS0=[
@@ -187,7 +189,8 @@ const QS0=[
 ];
 const DC={C:'Craft & Structure',I:'Information & Ideas',S:'Standard English Conventions',E:'Expression of Ideas',A:'Algebra',V:'Advanced Math',P:'Problem Solving & Data',G:'Geometry & Trigonometry'};
 const ST={W:'Which choice completes the text with the most logical and precise word or phrase?',SE:'Which choice completes the text so that it conforms to the conventions of Standard English?',T:'Which choice completes the text with the most logical transition?',L:'Which choice most logically completes the text?'};
-const QS=QS0.concat(window.QX||[]).map(q=>Object.assign({},q,{d:DC[q.d]||q.d,q:ST[q.q]||q.q}));
+const fix=q=>Object.assign({},q,{d:DC[q.d]||q.d,q:ST[q.q]||q.q});
+const QS=QS0.concat(window.QX||[]).map(fix);
 const MOD={rw:27,m:22};
 const DOMS={rw:['Craft & Structure','Information & Ideas','Standard English Conventions','Expression of Ideas'],m:['Algebra','Advanced Math','Problem Solving & Data','Geometry & Trigonometry']};
 const KO={'Craft & Structure':'어휘·글의 구조','Information & Ideas':'정보·추론','Standard English Conventions':'문법·문장부호','Expression of Ideas':'표현·연결어','Algebra':'대수','Advanced Math':'고급 수학','Problem Solving & Data':'문제해결·자료','Geometry & Trigonometry':'기하·삼각법'};
@@ -195,7 +198,13 @@ const SEC={rw:'Reading & Writing',m:'Math'};
 const PER={rw:71,m:95};
 const L='ABCD';
 const app=document.getElementById('app'),dlg=document.getElementById('dlg');
-const byId=Object.fromEntries(QS.map(q=>[q.id,q]));
+/* 필요할 때 만드는 문제(q-lazy.js): 번호만 세어 두고, 출제될 때 문제를 만듭니다 */
+const LZ=(window.QLAZY||[]).map(f=>{let all=0,ps=0;for(let i=0;i<f.n;i++){if(f.skip.has(i))continue;all++;if(f.lv(i)==='both')ps++}return Object.assign(f,{dom:DC[f.d]||f.d,all,ps})});
+const LZK=Object.fromEntries(LZ.map(f=>[f.key,f]));
+const lzGet=id=>{const m=/^x-(.+)-(\d+)$/.exec(id),f=m&&LZK[m[1]],i=m?m[2]-1:-1;if(!f||i<0||i>=f.n||f.skip.has(i))return undefined;const q=f.get(i);return q?fix(q):undefined};
+const byId=new Proxy(Object.fromEntries(QS.map(q=>[q.id,q])),{get:(t,id)=>typeof id!=='string'||id in t?t[id]:id.startsWith('x-')?(t[id]=lzGet(id)):undefined});
+const _cn={};
+const cnt=(s,exam,dom)=>{const k=s+exam+(dom||'');return _cn[k]??(_cn[k]=QS.filter(q=>q.s===s&&(!dom||q.d===dom)&&(exam==='sat'||q.lv==='both')).length+LZ.filter(f=>f.s===s&&(!dom||f.dom===dom)).reduce((t,f)=>t+(exam==='sat'?f.all:f.ps),0))};
 const hot=window.claude?.hot;
 let S;
 const fresh=()=>({view:'home',cfg:{exam:'sat',sec:'both',n:'short',timed:true},ids:[],i:0,ans:{},x:{},f:{},o:{},left:0,res:null});
@@ -212,21 +221,33 @@ const save=()=>hot?.snapshot(()=>S);
 /* 일부 그래프는 메모리를 아끼려고 데이터만 저장해 두었다가 화면에 띄울 때 그립니다 */
 const figs=h=>h.replace(/<span class="lfig" data-fig="(\w+)" data-a="([^"]*)"><\/span>/g,(m,k,a)=>{try{return window.FIGR[k](JSON.parse(a.replace(/&quot;/g,'"').replace(/&lt;/g,'<').replace(/&amp;/g,'&')))}catch(e){return ''}});
 
-const avail=(cfg,s)=>QS.filter(q=>q.s===s&&(cfg.exam==='sat'||q.lv==='both')).length;
+const avail=(cfg,s)=>cnt(s,cfg.exam);
 const howMany=(cfg,s)=>Math.min(avail(cfg,s),cfg.n==='short'?10:cfg.n==='module'?MOD[s]:100);
 const isNum=t=>/^[$−\-]?[\d.,/√π ]+(%| cubic inches)?$/.test(t.replace(/<[^>]+>/g,''));
 const val=t=>{t=t.replace(/<[^>]+>/g,'').replace('−','-').replace(/[$%, a-z]/g,'');if(t.includes('/')){const[a,b]=t.split('/');return +a/+b}return parseFloat(t)};
 function perm(q){const o=[0,1,2,3];if(q.c.every(isNum)&&q.c.every(t=>!isNaN(val(t))&&!/[√π]/.test(t)))return o.sort((a,b)=>val(q.c[a])-val(q.c[b]));if(q.c.some(t=>/[√π]/.test(t)))return o;return shuffle(o)}
 const ord=id=>S.o?.[id]||[0,1,2,3];
+/* 실제 시험의 영역 비율대로 나눠 뽑고, 각 영역에서는 아직 풀지 않은 문제를 먼저 냅니다 */
+const WT={rw:[.28,.26,.26,.20],m:[.35,.35,.15,.15]};
+function split(k,w){const raw=w.map(x=>x*k),b=raw.map(Math.floor);const r=k-b.reduce((a,c)=>a+c,0);raw.map((x,i)=>[x-b[i],i]).sort((a,c)=>c[0]-a[0]).slice(0,r).forEach(([,i])=>b[i]++);return b}
 function pool(cfg){
-  const secs=cfg.sec==='both'?['rw','m']:[cfg.sec];
+  const secs=cfg.sec==='both'?['rw','m']:[cfg.sec],sn=seen.get(),sat=cfg.exam==='sat',sk=Object.keys(sn).filter(id=>id.startsWith('x-'));
   let out=[];
   for(const s of secs){
-    let p=QS.filter(q=>q.s===s&&(cfg.exam==='sat'||q.lv==='both'));
-    const sn=seen.get();
-    p=shuffle(p).sort((a,b)=>(sn[a.id]||0)-(sn[b.id]||0));
-    const k=howMany(cfg,s);
-    out=out.concat(shuffle(p.slice(0,k)).map(q=>q.id));
+    const k=howMany(cfg,s),ks=split(k,WT[s]),got=[],has=new Set();
+    DOMS[s].forEach((dom,di)=>{
+      const E=shuffle(QS.filter(q=>q.s===s&&q.d===dom&&(sat||q.lv==='both'))).sort((a,b)=>(sn[a.id]||0)-(sn[b.id]||0));
+      const F=LZ.filter(f=>f.s===s&&f.dom===dom&&(sat?f.all:f.ps)>0),W=F.map(f=>sat?f.all:f.ps),lzN=W.reduce((a,b)=>a+b,0);
+      let ue=E.filter(q=>!sn[q.id]).length,ul=Math.max(0,lzN-sk.filter(id=>F.some(f=>id.startsWith('x-'+f.key+'-'))).length),ei=0,need=ks[di];
+      const pickL=()=>{for(let t=0;t<300;t++){let r=Math.random()*lzN,j=0;while(j<F.length-1&&r>=W[j]){r-=W[j];j++}const f=F[j],i=Math.floor(Math.random()*f.n),id=`x-${f.key}-${i+1}`;
+        if(f.skip.has(i)||(!sat&&f.lv(i)!=='both')||sn[id]||has.has(id))continue;if(byId[id])return id}return null};
+      while(need>0){let id=null;
+        if(ul>0&&(ue<=0||Math.random()<ul/(ue+ul))){id=pickL();if(id)ul--;else ul=0}
+        if(!id&&ei<E.length){id=E[ei++].id;if(!sn[id])ue--}
+        if(!id)break;got.push(id);has.add(id);need--}
+    });
+    if(got.length<k)for(const q of shuffle(QS.filter(q=>q.s===s&&(sat||q.lv==='both')&&!has.has(q.id))).sort((a,b)=>(sn[a.id]||0)-(sn[b.id]||0))){if(got.length>=k)break;got.push(q.id)}
+    out=out.concat(shuffle(got));
   }
   return out;
 }
@@ -272,8 +293,8 @@ function home(){
   <p class="note" style="margin-top:12px">모든 문제는 이 페이지를 위해 새로 만든 연습 문제로, 아직 풀지 않은 문제부터 출제합니다. 점수는 정답률로 계산한 대략적인 추정치입니다.</p>
   </div><div>${sheetSVG()}</div></div></section>
   <section class="band"><div class="wrap grid3">
-   <div class="info"><div class="big">${QS.filter(q=>q.s==='rw').length}</div><h3>Reading &amp; Writing</h3><p>어휘, 글의 구조, 정보·추론, 문법·문장부호, 연결어 등 4개 영역. 문제당 약 71초.</p></div>
-   <div class="info"><div class="big">${QS.filter(q=>q.s==='m').length}</div><h3>Math</h3><p>대수, 고급 수학, 문제해결·자료 분석, 기하·삼각법 4개 영역. 객관식과 직접 입력형. 문제당 약 95초.</p></div>
+   <div class="info"><div class="big">${cnt('rw','sat').toLocaleString('en-US')}</div><h3>Reading &amp; Writing</h3><p>어휘, 글의 구조, 정보·추론, 문법·문장부호, 연결어 등 4개 영역. 문제당 약 71초.</p></div>
+   <div class="info"><div class="big">${cnt('m','sat').toLocaleString('en-US')}</div><h3>Math</h3><p>대수, 고급 수학, 문제해결·자료 분석, 기하·삼각법 4개 영역. 객관식과 직접 입력형. 문제당 약 95초.</p></div>
    <div class="info"><div class="big">A·B·C·D</div><h3>실전 도구</h3><p>오답 지우기(✕), 나중에 볼 문제 표시, 문제 번호판, 수학 공식표. 키보드 A–D와 ←/→로도 풀 수 있어요.</p></div>
   </div></section>
   <section class="band" style="background:var(--soft)"><div class="wrap">

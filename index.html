@@ -209,7 +209,7 @@ const _cn={};
 const cnt=(s,exam,dom)=>{const k=s+exam+(dom||'');return _cn[k]??(_cn[k]=QS.filter(q=>q.s===s&&(!dom||q.d===dom)&&(exam==='sat'||q.lv==='both')).length+LZ.filter(f=>f.s===s&&(!dom||f.dom===dom)).reduce((t,f)=>t+(exam==='sat'?f.all:f.ps),0))};
 const hot=window.claude?.hot;
 let S;
-const fresh=()=>({view:'home',cfg:{exam:'sat',sec:'both',n:'short',timed:true},ids:[],i:0,ans:{},x:{},f:{},o:{},left:0,res:null});
+const fresh=()=>({view:'home',cfg:{exam:'sat',sec:'both',n:'short',timed:true},ids:[],i:0,ans:{},x:{},f:{},o:{},left:0,res:null,mock:null,hc:false});
 
 const store={get(){try{return JSON.parse(localStorage.getItem('psatsat.hist')||'[]')}catch(e){return[]}},add(r){try{const h=store.get();h.unshift(r);localStorage.setItem('psatsat.hist',JSON.stringify(h.slice(0,12)))}catch(e){}}};
 const seen={get(){try{return JSON.parse(localStorage.getItem('psatsat.seen')||'{}')}catch(e){return{}}},add(ids){try{const m=seen.get();ids.forEach(i=>m[i]=(m[i]||0)+1);localStorage.setItem('psatsat.seen',JSON.stringify(m))}catch(e){}}};
@@ -232,26 +232,93 @@ const ord=id=>S.o?.[id]||[0,1,2,3];
 /* 실제 시험의 영역 비율대로 나눠 뽑고, 각 영역에서는 아직 풀지 않은 문제를 먼저 냅니다 */
 const WT={rw:[.28,.26,.26,.20],m:[.35,.35,.15,.15]};
 function split(k,w){const raw=w.map(x=>x*k),b=raw.map(Math.floor);const r=k-b.reduce((a,c)=>a+c,0);raw.map((x,i)=>[x-b[i],i]).sort((a,c)=>c[0]-a[0]).slice(0,r).forEach(([,i])=>b[i]++);return b}
-function pool(cfg){
-  const secs=cfg.sec==='both'?['rw','m']:[cfg.sec],sn=seen.get(),sat=cfg.exam==='sat',sk=Object.keys(sn).filter(id=>id.startsWith('x-'));
-  let out=[];
-  for(const s of secs){
-    const k=howMany(cfg,s),ks=split(k,WT[s]),got=[],has=new Set();
-    DOMS[s].forEach((dom,di)=>{
-      const E=shuffle(QS.filter(q=>q.s===s&&q.d===dom&&(sat||q.lv==='both'))).sort((a,b)=>(sn[a.id]||0)-(sn[b.id]||0));
-      const F=LZ.filter(f=>f.s===s&&f.dom===dom&&(sat?f.all:f.ps)>0),W=F.map(f=>sat?f.all:f.ps),lzN=W.reduce((a,b)=>a+b,0);
-      let ue=E.filter(q=>!sn[q.id]).length,ul=Math.max(0,lzN-sk.filter(id=>F.some(f=>id.startsWith('x-'+f.key+'-'))).length),ei=0,need=ks[di];
-      const pickL=()=>{for(let t=0;t<300;t++){let r=Math.random()*lzN,j=0;while(j<F.length-1&&r>=W[j]){r-=W[j];j++}const f=F[j],i=Math.floor(Math.random()*f.n),id=`x-${f.key}-${i+1}`;
-        if(f.skip.has(i)||(!sat&&f.lv(i)!=='both')||sn[id]||has.has(id))continue;if(byId[id])return id}return null};
-      while(need>0){let id=null;
-        if(ul>0&&(ue<=0||Math.random()<ul/(ue+ul))){id=pickL();if(id)ul--;else ul=0}
-        if(!id&&ei<E.length){id=E[ei++].id;if(!sn[id])ue--}
-        if(!id)break;got.push(id);has.add(id);need--}
-    });
-    if(got.length<k)for(const q of shuffle(QS.filter(q=>q.s===s&&(sat||q.lv==='both')&&!has.has(q.id))).sort((a,b)=>(sn[a.id]||0)-(sn[b.id]||0))){if(got.length>=k)break;got.push(q.id)}
-    out=out.concat(shuffle(got));
-  }
-  return out;
+function pickSec(s,k,sat,pred=()=>true,excl=new Set()){
+  const sn=seen.get(),sk=Object.keys(sn).filter(id=>id.startsWith('x-')),ks=split(k,WT[s]),got=[],has=new Set(excl);
+  const okLv=lv=>(sat||lv==='both')&&pred(lv);
+  DOMS[s].forEach((dom,di)=>{
+    const E=shuffle(QS.filter(q=>q.s===s&&q.d===dom&&okLv(q.lv)&&!has.has(q.id))).sort((a,b)=>(sn[a.id]||0)-(sn[b.id]||0));
+    const F=[],W=[];LZ.forEach(f=>{if(f.s!==s||f.dom!==dom)return;const w=(pred('both')?f.ps:0)+(sat&&pred('sat')?f.all-f.ps:0);if(w>0){F.push(f);W.push(w)}});
+    const lzN=W.reduce((a,b)=>a+b,0);
+    let ue=E.filter(q=>!sn[q.id]).length,ul=Math.max(0,lzN-sk.filter(id=>F.some(f=>id.startsWith('x-'+f.key+'-'))).length),ei=0,need=ks[di];
+    const pickL=()=>{for(let t=0;t<300;t++){let r=Math.random()*lzN,j=0;while(j<F.length-1&&r>=W[j]){r-=W[j];j++}const f=F[j],i=Math.floor(Math.random()*f.n),id=`x-${f.key}-${i+1}`;
+      if(f.skip.has(i)||!okLv(f.lv(i))||sn[id]||has.has(id))continue;if(byId[id])return id}return null};
+    while(need>0){let id=null;
+      if(ul>0&&(ue<=0||Math.random()<ul/(ue+ul))){id=pickL();if(id)ul--;else ul=0}
+      if(!id&&ei<E.length){id=E[ei++].id;if(!sn[id])ue--}
+      if(!id)break;got.push(id);has.add(id);need--}
+  });
+  if(got.length<k)for(const q of shuffle(QS.filter(q=>q.s===s&&(sat||q.lv==='both')&&!has.has(q.id))).sort((a,b)=>(sn[a.id]||0)-(sn[b.id]||0))){if(got.length>=k)break;got.push(q.id);has.add(q.id)}
+  return got;
+}
+function pool(cfg){const sat=cfg.exam==='sat';return (cfg.sec==='both'?['rw','m']:[cfg.sec]).flatMap(s=>shuffle(pickSec(s,howMany(cfg,s),sat)))}
+
+/* ---------- 실전 모의고사: 과목마다 모듈 2개, 모듈 1 정답률로 모듈 2 난이도를 정함 ---------- */
+const MODT={rw:32,m:35};
+const STEPS=[{s:'rw',m:1},{s:'rw',m:2},{brk:1},{s:'m',m:1},{s:'m',m:2}];
+const timedNow=()=>S.mock?true:S.cfg.timed;
+function mockStart(){clearInterval(tick);tick=null;S=Object.assign(fresh(),{cfg:S.cfg,view:'gate',mock:{exam:S.cfg.exam,step:0,mods:[],route:{}}});save();gate();scrollTo(0,0)}
+function mockQuit(){modal('<h2>모의고사를 그만둘까요?</h2><p>지금까지 푼 모듈의 답과 점수는 저장되지 않습니다.</p>',[['계속하기',null],['그만두기',()=>{clearInterval(tick);tick=null;S=Object.assign(fresh(),{cfg:S.cfg});save();home();scrollTo(0,0)}]])}
+function gate(){
+  const M=S.mock,st=STEPS[M.step],exam=M.exam==='sat'?'SAT':'PSAT',first=M.step===0;
+  app.innerHTML=`<section class="band top" style="min-height:100vh"><div class="wrap" style="max-width:760px">
+   <p class="note" style="margin:0 0 10px">${exam} 실전 모의고사 · 과목 ${M.step<2?1:2}/2</p>
+   <h2 style="font-size:clamp(28px,4vw,44px)">${SEC[st.s]} · 모듈 ${st.m}</h2>
+   <div class="subs"><div>문제<span>${MOD[st.s]}</span></div><div>시간<span>${MODT[st.s]}분</span></div></div>
+   ${first?`<div class="setup" style="margin-top:24px"><b>실제 디지털 ${exam}와 같은 순서로 진행합니다</b>
+    <div>① Reading &amp; Writing 모듈 1 (27문제 · 32분) → 모듈 2 (27문제 · 32분)<br>② 쉬는 시간 10분<br>③ Math 모듈 1 (22문제 · 35분) → 모듈 2 (22문제 · 35분)</div>
+    <div style="color:#cfe6e1;font-size:15px">· 모듈마다 시간이 따로 흐르고, 시간이 다 되면 자동으로 제출됩니다.<br>· 모듈 안에서는 문제를 오가며 답을 고칠 수 있지만, 제출한 모듈로는 돌아갈 수 없어요.<br>· 모듈 1을 얼마나 맞혔는지에 따라 모듈 2의 난이도가 달라집니다.${M.exam==='psat'?'<br>· PSAT은 이 문제 은행에 난이도 구분이 없어서, 모듈 2 문제 수준은 같고 점수 계산에만 반영돼요.':''}<br>· Math는 공식표를 쓸 수 있어요. 계산기는 실제 시험처럼 옆에 두고 쓰세요.</div></div>`
+    :`<p style="margin-top:20px;color:#cfe6e1">${st.m===2?'모듈 1이 제출되었습니다. 이어서 모듈 2를 풉니다.':'쉬는 시간이 끝났습니다. 이제 Math를 풉니다.'}</p>`}
+   <div class="row" style="margin-top:24px"><button class="go" id="gogo">모듈 ${st.m} 시작</button><button class="seg" id="gq">그만두기</button></div>
+  </div></section>`;
+  document.getElementById('gogo').onclick=modBegin;
+  document.getElementById('gq').onclick=mockQuit;
+}
+function modBegin(){
+  const M=S.mock,st=STEPS[M.step],s=st.s,k=MOD[s],sat=M.exam==='sat',excl=new Set(M.mods.flatMap(m=>m.ids));
+  let ids;
+  if(st.m===1)ids=pickSec(s,k,sat,undefined,excl);
+  else if(M.route[s]==='hard'&&sat){const h=pickSec(s,Math.round(k*.6),sat,lv=>lv==='sat',excl);h.forEach(id=>excl.add(id));ids=h.concat(pickSec(s,k-h.length,sat,undefined,excl))}
+  else ids=pickSec(s,k,sat,lv=>lv==='both',excl);
+  ids=s==='rw'?ids.map((id,j)=>[id,j]).sort((a,b)=>DOMS.rw.indexOf(byId[a[0]].d)-DOMS.rw.indexOf(byId[b[0]].d)||a[1]-b[1]).map(x=>x[0]):shuffle(ids);
+  clearInterval(tick);tick=null;
+  Object.assign(S,{ids,i:0,ans:{},x:{},f:{},o:{},res:null,view:'test',left:MODT[s]*60});
+  ids.forEach(id=>{if(byId[id].c)S.o[id]=perm(byId[id])});
+  save();test();scrollTo(0,0);
+}
+function endModule(){
+  clearInterval(tick);tick=null;
+  const M=S.mock,st=STEPS[M.step],c=S.ids.filter(id=>right(byId[id],S.ans[id])===true).length;
+  if(st.m===1)M.route[st.s]=c/S.ids.length>=.6?'hard':'easy';
+  M.mods.push({s:st.s,m:st.m,route:st.m===2?M.route[st.s]:null,ids:S.ids,ans:S.ans,f:S.f,o:S.o,c,t:S.ids.length});
+  seen.add(S.ids);M.step++;
+  if(M.step>=STEPS.length)return mockFinish();
+  if(STEPS[M.step].brk){S.view='break';S.left=600;save();brk()}else{S.view='gate';save();gate()}
+  scrollTo(0,0);
+}
+function brk(){
+  app.innerHTML=`<section class="band top" style="min-height:100vh"><div class="wrap" style="max-width:760px;text-align:center">
+   <p class="note" style="margin:0 0 10px">Reading &amp; Writing 끝 · 쉬는 시간</p>
+   <div class="total" id="bclk">${fmt(S.left)}</div>
+   <p style="color:#cfe6e1;margin-top:16px">실제 시험처럼 10분 쉬어요. 시간이 끝나면 Math 안내 화면으로 넘어갑니다.</p>
+   <div class="row" style="justify-content:center;margin-top:20px"><button class="go" id="bgo">쉬는 시간 끝내기</button></div>
+  </div></section>`;
+  const next=()=>{clearInterval(tick);tick=null;S.mock.step++;S.view='gate';save();gate();scrollTo(0,0)};
+  document.getElementById('bgo').onclick=next;
+  clearInterval(tick);tick=setInterval(()=>{S.left--;const el=document.getElementById('bclk');if(el)el.textContent=fmt(S.left);if(S.left%5===0)save();if(S.left<=0)next()},1000);
+}
+function mockFinish(){
+  const M=S.mock,exam=M.exam,min=exam==='sat'?200:160,max=exam==='sat'?800:760,per={},dom={},sc={},ids=[],ans={},f={},o={};
+  M.mods.forEach(m=>{ids.push(...m.ids);Object.assign(ans,m.ans);Object.assign(f,m.f);Object.assign(o,m.o)});
+  for(const id of ids){const q=byId[id],ok=right(q,ans[id]);per[q.s]=per[q.s]||{c:0,t:0};per[q.s].t++;if(ok)per[q.s].c++;dom[q.d]=dom[q.d]||{c:0,t:0};dom[q.d].t++;if(ok)dom[q.d].c++}
+  const secs=['rw','m'];
+  /* 어려운 모듈로 가면 최고점까지, 기본 모듈로 가면 받을 수 있는 최고점이 낮아짐 */
+  for(const s of secs){const raw=per[s].c/per[s].t;sc[s]=Math.round((min+(max-min)*(M.route[s]==='hard'?.2+.8*raw:.75*raw))/10)*10}
+  const total=sc.rw+sc.m,correct=per.rw.c+per.m.c,mods=M.mods.map(m=>({s:m.s,m:m.m,route:m.route,c:m.c,t:m.t}));
+  S.cfg.exam=exam;
+  Object.assign(S,{ids,ans,f,o,x:{},i:0,mock:null,view:'result',res:{sc,per,dom,total,correct,secs,mock:{exam,mods}}});
+  const d=new Date();
+  store.add({exam:(exam==='sat'?'SAT':'PSAT')+' 실전 모의고사',sec:'전체',date:`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`,score:total,correct,total:ids.length});
+  save();result('all');scrollTo(0,0);
 }
 
 /* ---------- Home ---------- */
@@ -287,10 +354,10 @@ function home(){
   <p>디지털 SAT와 PSAT 형식의 Reading &amp; Writing, Math 문제를 실제 시험처럼 시간을 재며 풀어 보세요. 끝나면 예상 점수와 영역별 정답률, 모든 문제의 해설을 보여 줍니다.</p>
   <div class="setup">
    <div class="row"><span class="lab">시험</span>${seg('exam','sat','SAT',c.exam)}${seg('exam','psat','PSAT 10 / NMSQT',c.exam)}</div>
-   <div class="row"><span class="lab">과목</span>${seg('sec','both','전체',c.sec)}${seg('sec','rw','Reading &amp; Writing',c.sec)}${seg('sec','m','Math',c.sec)}</div>
-   <div class="row"><span class="lab">분량</span>${seg('n','short','과목당 10문제',c.n)}${seg('n','module','실전 1모듈 (R&amp;W 27 · Math 22)',c.n)}${seg('n','all','긴 연습 (과목당 100문제)',c.n)}</div>
-   <div class="row"><span class="lab">시간</span>${seg('timed',true,'실전 시간 적용',c.timed)}${seg('timed',false,'시간 제한 없음',c.timed)}</div>
-   <div class="row"><button class="go" id="start">시작하기 · ${total}문제${c.timed?` · ${mins}분`:''}</button></div>
+   ${c.n==='mock'?'':`<div class="row"><span class="lab">과목</span>${seg('sec','both','전체',c.sec)}${seg('sec','rw','Reading &amp; Writing',c.sec)}${seg('sec','m','Math',c.sec)}</div>`}
+   <div class="row"><span class="lab">분량</span>${seg('n','short','과목당 10문제',c.n)}${seg('n','module','실전 1모듈 (R&amp;W 27 · Math 22)',c.n)}${seg('n','all','긴 연습 (과목당 100문제)',c.n)}${seg('n','mock','실전 모의고사',c.n)}</div>
+   ${c.n==='mock'?`<div style="color:#cfe6e1;font-size:15px">실제 디지털 ${c.exam==='sat'?'SAT':'PSAT'}와 똑같이 Reading &amp; Writing 2모듈(27+27문제, 64분) → 쉬는 시간 10분 → Math 2모듈(22+22문제, 70분) 순서로 풀어요. 모듈 1을 얼마나 맞혔는지에 따라 모듈 2 난이도가 정해지고, 제출한 모듈로는 돌아갈 수 없어요.</div>`:`<div class="row"><span class="lab">시간</span>${seg('timed',true,'실전 시간 적용',c.timed)}${seg('timed',false,'시간 제한 없음',c.timed)}</div>`}
+   <div class="row"><button class="go" id="start">${c.n==='mock'?'실전 모의고사 시작 · 98문제 · 2시간 14분 + 쉬는 시간 10분':`시작하기 · ${total}문제${c.timed?` · ${mins}분`:''}`}</button></div>
   </div>
   <p class="note" style="margin-top:12px">모든 문제는 이 페이지를 위해 새로 만든 연습 문제로, 아직 풀지 않은 문제부터 출제합니다. 점수는 정답률로 계산한 대략적인 추정치입니다.</p>
   </div><div>${sheetSVG()}</div></div></section>
@@ -304,33 +371,33 @@ function home(){
    ${h.length?`<div class="hist">${h.map(r=>`<div class="hrow"><div><b>${esc(r.exam)}</b> · ${esc(r.sec)} · ${esc(r.date)}<div class="note">${esc(r.correct)} / ${esc(r.total)} 정답</div></div><div class="big" style="font-size:28px">${esc(r.score)}</div></div>`).join('')}</div>`:`<p class="note">아직 기록이 없어요. 첫 연습을 마치면 이 기기에 점수가 저장됩니다.</p>`}
   </div></section>`;
   app.querySelectorAll('.seg').forEach(b=>b.onclick=()=>{let v=b.dataset.v;if(v==='true')v=true;if(v==='false')v=false;S.cfg[b.dataset.g]=v;save();home()});
-  document.getElementById('start').onclick=()=>begin(pool(S.cfg));
+  document.getElementById('start').onclick=()=>S.cfg.n==='mock'?mockStart():begin(pool(S.cfg));
 }
 
 /* ---------- Test ---------- */
 let tick=null;
 function begin(ids){
-  S.ids=ids;S.i=0;S.ans={};S.x={};S.f={};S.res=null;S.view='test';S.o={};ids.forEach(id=>{if(byId[id].c)S.o[id]=perm(byId[id])});
+  S.mock=null;S.ids=ids;S.i=0;S.ans={};S.x={};S.f={};S.res=null;S.view='test';S.o={};ids.forEach(id=>{if(byId[id].c)S.o[id]=perm(byId[id])});
   S.left=S.cfg.timed?ids.reduce((t,id)=>t+PER[byId[id].s],0):0;
   save();test();scrollTo(0,0);
 }
 function startClock(){
   clearInterval(tick);
-  if(!S.cfg.timed||S.view!=='test')return;
-  tick=setInterval(()=>{S.left--;const el=document.getElementById('clk');if(el){el.textContent=fmt(S.left);el.classList.toggle('low',S.left<=300)}
-    if(S.left%5===0)save();if(S.left<=0){clearInterval(tick);finish()}},1000);
+  if(!timedNow()||S.view!=='test')return;
+  tick=setInterval(()=>{S.left--;const el=document.getElementById('clk');if(el){el.textContent=fmt(S.left);el.classList.toggle('low',S.left<=300);if(S.left===300)el.style.visibility=''}
+    if(S.left%5===0)save();if(S.left<=0){clearInterval(tick);tick=null;S.mock?endModule():finish()}},1000);
 }
 function test(){
   const q=byId[S.ids[S.i]],v=S.ans[q.id],xs=S.x[q.id]||[],n=S.ids.length;
   const exam=S.cfg.exam==='sat'?'SAT':'PSAT';
   const ch=q.c?`<div class="ch">${ord(q.id).map((k,pos)=>`<div class="opt${xs.includes(k)?' x':''}"><button class="pick" data-k="${k}" aria-pressed="${v===k}"><b>${L[pos]}</b><span>${q.c[k]}</span></button><button class="strike" data-s="${k}" aria-label="${L[pos]} 지우기" title="보기 지우기">✕</button></div>`).join('')}</div>`
    :`<div class="gi"><label for="gi">답 입력 (분수 3/4, 소수, 음수 가능)</label><input id="gi" inputmode="text" autocomplete="off" maxlength="6" value="${esc(v??'')}"></div>`;
-  app.innerHTML=`<div class="bar"><span class="t">${exam} · ${SEC[q.s]}</span>${S.cfg.timed?`<span class="clock${S.left<=300?' low':''}" id="clk">${fmt(S.left)}</span>`:''}${q.s==='m'?'<button id="refb">공식표</button>':''}<button id="quit">나가기</button></div>
+  app.innerHTML=`<div class="bar"><span class="t">${exam}${S.mock?' 실전':''} · ${SEC[q.s]}${S.mock?` · 모듈 ${STEPS[S.mock.step].m}/2`:''}</span>${timedNow()?`<span class="clock${S.left<=300?' low':''}" id="clk"${S.hc&&S.left>300?' style="visibility:hidden"':''}>${fmt(S.left)}</span><button id="hcb">${S.hc?'시간 보기':'시간 숨기기'}</button>`:''}${q.s==='m'?'<button id="refb">공식표</button>':''}<button id="quit">나가기</button></div>
   <div class="qwrap${q.p?'':' solo'}">${q.p?`<div class="pass">${figs(q.p)}</div>`:''}
   <div class="ask"><div class="qhead"><span class="num">${S.i+1}</span><button class="flag" id="flag" aria-pressed="${!!S.f[q.id]}">${S.f[q.id]?'● 표시됨':'○ 나중에 보기'}</button><span class="dom">${KO[q.d]}</span></div>
   <p class="stem">${q.q}</p>${ch}</div></div>
   <div class="foot"><div class="nav">${S.ids.map((id,k)=>`<button class="nb${S.ans[id]!=null&&S.ans[id]!==''?' a':''}${S.f[id]?' f':''}${k===S.i?' cur':''}" data-j="${k}" aria-label="${k+1}번">${k+1}</button>`).join('')}</div>
-  <button class="mv" id="prev" ${S.i?'':'disabled'}>이전</button>${S.i<n-1?'<button class="mv" id="next">다음</button>':'<button class="mv sub" id="sub">제출</button>'}</div>`;
+  <button class="mv" id="prev" ${S.i?'':'disabled'}>이전</button>${S.i<n-1?'<button class="mv" id="next">다음</button>':`<button class="mv sub" id="sub">${S.mock?'모듈 제출':'제출'}</button>`}</div>`;
   const go=j=>{S.i=j;save();test();window.scrollTo(0,0)};
   app.querySelectorAll('.pick').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;S.ans[q.id]=S.ans[q.id]===k?null:k;S.x[q.id]=(S.x[q.id]||[]).filter(z=>z!==k);save();test()});
   app.querySelectorAll('.strike').forEach(b=>b.onclick=()=>{const k=+b.dataset.s,a=S.x[q.id]||[];S.x[q.id]=a.includes(k)?a.filter(z=>z!==k):a.concat(k);if(S.ans[q.id]===k)S.ans[q.id]=null;save();test()});
@@ -340,13 +407,14 @@ function test(){
   document.getElementById('prev').onclick=()=>S.i&&go(S.i-1);
   document.getElementById('next')?.addEventListener('click',()=>go(S.i+1));
   document.getElementById('sub')?.addEventListener('click',confirmSubmit);
-  document.getElementById('quit').onclick=()=>modal('<h2>연습을 그만둘까요?</h2><p>지금까지 푼 답은 저장되지 않습니다.</p>',[['계속 풀기',null],['나가기',()=>{clearInterval(tick);S=Object.assign(fresh(),{cfg:S.cfg});save();home()}]]);
+  document.getElementById('hcb')?.addEventListener('click',()=>{S.hc=!S.hc;save();test()});
+  document.getElementById('quit').onclick=()=>S.mock?mockQuit():modal('<h2>연습을 그만둘까요?</h2><p>지금까지 푼 답은 저장되지 않습니다.</p>',[['계속 풀기',null],['나가기',()=>{clearInterval(tick);S=Object.assign(fresh(),{cfg:S.cfg});save();home()}]]);
   document.getElementById('refb')?.addEventListener('click',refSheet);
-  if(!tick&&S.cfg.timed)startClock();
+  if(!tick&&timedNow())startClock();
 }
 function confirmSubmit(){
   const left=S.ids.filter(id=>S.ans[id]==null||S.ans[id]==='').length,fl=S.ids.filter(id=>S.f[id]).length;
-  modal(`<h2>제출할까요?</h2><p>${left?`<b style="color:var(--hit)">${left}문제</b>를 아직 풀지 않았어요. `:'모든 문제에 답했어요. '}${fl?`나중에 보기로 표시한 문제가 ${fl}개 있습니다.`:''}</p>`,[['돌아가기',null],['제출하기',finish]]);
+  modal(`<h2>${S.mock?'모듈을 제출할까요?':'제출할까요?'}</h2><p>${left?`<b style="color:var(--hit)">${left}문제</b>를 아직 풀지 않았어요. `:'모든 문제에 답했어요. '}${fl?`나중에 보기로 표시한 문제가 ${fl}개 있습니다.`:''}${S.mock?'<br>제출하면 이 모듈로 돌아올 수 없어요.':''}</p>`,[['돌아가기',null],[S.mock?'모듈 제출':'제출하기',S.mock?endModule:finish]]);
 }
 function modal(html,btns){
   dlg.innerHTML=html+`<div class="dact">${btns.map((b,k)=>`<button class="${k===btns.length-1?'mv':'ghost'}" data-b="${k}">${b[0]}</button>`).join('')}</div>`;
@@ -381,10 +449,11 @@ function result(filter){
   const let_=(q,k)=>L[ord(q.id).indexOf(k)];
   const show=(q,v)=>v==null||v===''?'무응답':q.c?let_(q,v):esc(v);
   app.innerHTML=`<section class="band top"><div class="wrap score"><div>
-   <p class="note" style="margin:0 0 8px">${exam} 연습 결과 · 예상 점수 (${range})</p>
+   <p class="note" style="margin:0 0 8px">${exam} ${R.mock?'실전 모의고사':'연습'} 결과 · 예상 점수 (${range})</p>
    <div class="total">${both?R.total:R.sc[R.secs[0]]}</div>
    <div class="subs">${R.secs.map(s=>`<div>${SEC[s]}<span>${R.sc[s]}</span><small>${R.per[s].c}/${R.per[s].t} 정답</small></div>`).join('')}</div>
-   <p class="note">정답률을 선형으로 환산한 추정치로, 실제 시험의 적응형 채점과는 다릅니다.</p>
+   ${R.mock?`<div class="note" style="margin-top:14px">${R.mock.mods.map(m=>`${SEC[m.s]} 모듈 ${m.m}${m.route?` (${m.route==='hard'?'어려운 모듈':'기본 모듈'})`:''} · ${m.c}/${m.t} 정답`).join('<br>')}</div>`:''}
+   <p class="note">${R.mock?'모듈 1 정답률이 60% 이상이면 어려운 모듈 2로 가고, 기본 모듈 2로 가면 받을 수 있는 최고 점수가 낮아지는 실제 채점 방식을 흉내 낸 추정치입니다. 실제 점수와는 다를 수 있어요.':'정답률을 선형으로 환산한 추정치로, 실제 시험의 적응형 채점과는 다릅니다.'}</p>
   </div><div class="doms"><h3>영역별 정답률</h3>${Object.entries(R.dom).map(([d,o])=>{const p=Math.round(o.c/o.t*100);return `<div class="dr"><span>${KO[d]}</span><div class="track"><i style="width:${p}%"></i></div><b>${o.c}/${o.t}</b></div>`}).join('')}</div></div></section>
   <section class="band"><div class="wrap">
    <div class="row" style="justify-content:space-between"><h2>문제별 해설</h2><div class="row">${wrong.length?`<button class="mv sub" id="retry">틀린 ${wrong.length}문제 다시 풀기</button>`:''}<button class="mv" id="again">새 연습</button></div></div>
@@ -407,7 +476,7 @@ addEventListener('keydown',e=>{
 
 function start(d){
   S=Object.assign(fresh(),d&&d.view?d:{});
-  if(S.view==='test'&&S.ids.length)test();else if(S.view==='result'&&S.res)result('all');else{S.view='home';home()}
+  if(S.mock&&S.view==='gate')gate();else if(S.mock&&S.view==='break')brk();else if(S.view==='test'&&S.ids.length)test();else if(S.view==='result'&&S.res)result('all');else{S.view='home';home()}
 }
 hot?.ready?hot.ready(start):start(hot?.data??{});
 }

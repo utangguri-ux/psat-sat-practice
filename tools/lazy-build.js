@@ -6,7 +6,7 @@ const fs=require('fs'),vm=require('vm'),cr=require('crypto');
 const TARGET=1000000,MAX=200000,TH=0.03;
 /* 늘리지 않는 템플릿: expr는 숫자 보기를 크기순으로 놓으면 정답이 대부분 B 자리여서 기존 개수만 둡니다 */
 const HOLD=new Set(['expr']);
-const L=['q-rw.js','q-m.js','q-rw2.js','q-rw3.js','q-rw4.js','q-rw5.js','q-rw6.js','q-rw7.js','q-rw8.js','q-rwgen.js','q-rwgen2.js','q-gen.js','q-gen2.js','q-rwgen3.js','q-rwgen4.js','q-rwgen5.js','q-gen4.js','q-gen3.js','q-gen5.js','q-rwgen6.js'];
+const L=['q-rw.js','q-m.js','q-rw2.js','q-rw3.js','q-rw4.js','q-rw5.js','q-rw6.js','q-rw7.js','q-rw8.js','q-rw9.js','q-rwgen.js','q-rwgen2.js','q-gen.js','q-gen2.js','q-rwgen3.js','q-rwgen4.js','q-rwgen5.js','q-gen4.js','q-gen3.js','q-gen5.js','q-rwgen6.js'];
 const ctx=()=>{const c={window:{}};vm.createContext(c);for(const f of L)vm.runInContext(fs.readFileSync(f,'utf8'),c);return c};
 const c=ctx();
 const prev={window:{}};vm.createContext(prev);vm.runInContext(fs.readFileSync('q-lazy-cfg.js','utf8'),prev);

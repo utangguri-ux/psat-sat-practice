@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Leah's PSAT·SAT 연습실(리아 화이팅!) 아빠가 많이 사랑해</title>
+<title>리아 최고!</title>
 <meta name="claude:search" content="A practice room for the digital PSAT and SAT with a bank of more than 2,000,000 questions. Students pick the test, section, length and timing, then answer Reading and Writing and Math questions with answer elimination, mark-for-review, a question navigator and a math reference sheet. Results show an estimated score, accuracy by skill domain and an explanation for every question. Similar to a Bluebook-style mock test or SAT prep quiz.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;700&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
@@ -37,6 +37,15 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--pen);outline-of
 .go{min-height:52px;padding:10px 28px;border-radius:12px;border:0;background:var(--pen);color:#1d1a10;font-weight:800;font-size:17px;font-family:Archivo,"Noto Sans KR",sans-serif}
 .go:hover{filter:brightness(1.05)}
 .ghost{min-height:44px;padding:8px 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--card)}
+.cmt-form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:14px}
+.cmt-form textarea{flex:1 1 280px;min-height:92px;font:inherit;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);resize:vertical}
+.cmt-form textarea:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+.cmts{display:grid;gap:10px;margin-top:18px}
+.cmt{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.cmt-t{white-space:pre-wrap;overflow-wrap:anywhere}
+.cmt .meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;font-size:13px;color:var(--mut)}
+.lnk{background:none;border:0;color:var(--mut);text-decoration:underline;padding:4px 6px;min-height:32px;font-size:13px}
+.lnk[data-armed]{color:var(--bad);font-weight:700}
 .album{display:flex;flex-wrap:wrap;justify-content:center;padding:10px 0 6px 18px}
 .album figure{margin:0 0 -18px -18px;padding:7px 7px 22px;background:#fff;border-radius:4px;box-shadow:0 6px 18px rgba(0,0,0,.22);transform:rotate(var(--r));transition:transform .2s,box-shadow .2s;position:relative}
 .album figure:hover{transform:rotate(0) scale(1.12);z-index:5;box-shadow:0 12px 30px rgba(0,0,0,.32)}
@@ -121,7 +130,7 @@ dialog::backdrop{background:#0008}
 </style>
 </head>
 <body>
-<main id="app"><div class="band top"><h1><span class="nw">Leah's PSAT·SAT 연습실</span><span class="nw">(리아 화이팅!)</span> <span class="nw">아빠가 많이 사랑해</span></h1><p>불러오는 중…</p></div></main>
+<main id="app"><div class="band top"><h1><span class="nw">리아 최고!</span></h1><p>불러오는 중…</p></div></main>
 <dialog id="dlg"></dialog>
 <script src="q-rw.js"></script>
 <script src="q-m.js"></script>
@@ -132,6 +141,7 @@ dialog::backdrop{background:#0008}
 <script src="q-rw6.js"></script>
 <script src="q-rw7.js"></script>
 <script src="q-rw8.js"></script>
+<script src="q-rw9.js"></script>
 <script src="q-rwgen.js"></script>
 <script src="q-rwgen2.js"></script>
 <script src="q-gen.js"></script>
@@ -234,7 +244,7 @@ async function loadAlbum(){
 }
 function login(go){
   app.innerHTML=`<section class="band top" style="min-height:100vh"><div class="wrap" style="max-width:460px">
-   <h1 style="font-size:clamp(26px,6vw,40px)"><span class="nw">Leah's PSAT·SAT 연습실</span></h1>
+   <h1 style="font-size:clamp(26px,6vw,40px)"><span class="nw">리아 최고!</span></h1>
    <p style="color:#cfe6e1;margin:12px 0 0">리아 전용 연습실이에요. 아이디와 비밀번호를 입력하세요.</p>
    <form id="lf" class="setup">
     <label class="lab" for="lid">아이디</label><input id="lid" class="lin" autocomplete="username" autocapitalize="off" spellcheck="false" required>
@@ -254,6 +264,8 @@ const fresh=()=>({view:'home',cfg:{exam:'sat',sec:'both',n:'short',timed:true},i
 const store={get(){try{return JSON.parse(localStorage.getItem('psatsat.hist')||'[]')}catch(e){return[]}},add(r){try{const h=store.get();h.unshift(r);localStorage.setItem('psatsat.hist',JSON.stringify(h.slice(0,12)))}catch(e){}}};
 const seen={get(){try{return JSON.parse(localStorage.getItem('psatsat.seen')||'{}')}catch(e){return{}}},add(ids){try{const m=seen.get();ids.forEach(i=>m[i]=(m[i]||0)+1);localStorage.setItem('psatsat.seen',JSON.stringify(m))}catch(e){}}};
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+/* 리아의 한마디: 이 기기(브라우저)에만 저장 */
+const notes={get(){try{return JSON.parse(localStorage.getItem('psatsat.notes')||'[]')}catch(e){return[]}},set(a){try{localStorage.setItem('psatsat.notes',JSON.stringify(a.slice(0,300)));return true}catch(e){return false}}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=s=>{s=Math.max(0,s|0);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const num=v=>{v=String(v).trim().replace(/\s/g,'').replace('−','-');if(!v)return NaN;if(/^-?\d*\.?\d+\/-?\d*\.?\d+$/.test(v)){const[a,b]=v.split('/');return +a/+b}return /^-?\d*\.?\d+$/.test(v)?+v:NaN};
@@ -393,7 +405,7 @@ function home(){
   const total=ss.reduce((t,s)=>t+howMany(c,s),0);
   const mins=Math.round(ss.reduce((t,s)=>t+howMany(c,s)*PER[s],0)/60);
   app.innerHTML=`<section class="band top"><div class="wrap hero"><div>
-  <h1><span class="nw">Leah's PSAT·SAT 연습실</span><span class="nw">(리아 화이팅!)</span> <span class="nw">아빠가 많이 사랑해</span></h1>
+  <h1><span class="nw">리아 최고!</span></h1>
   <p>디지털 SAT와 PSAT 형식의 Reading &amp; Writing, Math 문제를 실제 시험처럼 시간을 재며 풀어 보세요. 끝나면 예상 점수와 영역별 정답률, 모든 문제의 해설을 보여 줍니다.</p>
   <div class="setup">
    <div class="row"><span class="lab">시험</span>${seg('exam','sat','SAT',c.exam)}${seg('exam','psat','PSAT 10 / NMSQT',c.exam)}</div>
@@ -410,6 +422,12 @@ function home(){
    <div class="info"><div class="big">${cnt('m','sat').toLocaleString('en-US')}</div><h3>Math</h3><p>대수, 고급 수학, 문제해결·자료 분석, 기하·삼각법 4개 영역. 객관식과 직접 입력형. 문제당 약 95초.</p></div>
    <div class="info"><div class="big">A·B·C·D</div><h3>실전 도구</h3><p>오답 지우기(✕), 나중에 볼 문제 표시, 문제 번호판, 수학 공식표. 키보드 A–D와 ←/→로도 풀 수 있어요.</p></div>
   </div></section>
+  <section class="band"><div class="wrap" style="max-width:860px">
+   <h2>리아의 한마디</h2>
+   <p class="note" style="margin-top:8px">오늘 공부한 느낌, 어려웠던 문제, 하고 싶은 말을 자유롭게 남겨 보세요. 남긴 글은 이 기기에 저장돼요.</p>
+   <div class="cmt-form"><textarea id="cmt" maxlength="500" placeholder="예: 오늘은 문법 문제가 쉬웠어요! 수학 기하는 조금 더 연습할래요." aria-label="코멘트 쓰기"></textarea><button class="go" id="cmtadd">남기기</button></div>
+   <div class="cmts" id="cmts" aria-live="polite"></div>
+  </div></section>
   <section class="band" style="background:var(--soft)"><div class="wrap">
    <h2>지난 기록</h2>
    ${h.length?`<div class="hist">${h.map(r=>`<div class="hrow"><div><b>${esc(r.exam)}</b> · ${esc(r.sec)} · ${esc(r.date)}<div class="note">${esc(r.correct)} / ${esc(r.total)} 정답</div></div><div class="big" style="font-size:28px">${esc(r.score)}</div></div>`).join('')}</div>`:`<p class="note">아직 기록이 없어요. 첫 연습을 마치면 이 기기에 점수가 저장됩니다.</p>`}
@@ -418,8 +436,19 @@ function home(){
   document.getElementById('lo')?.addEventListener('click',()=>{try{localStorage.removeItem('psatsat.auth');localStorage.removeItem('psatsat.pk')}catch(e){}location.reload()});
   app.querySelectorAll('.seg').forEach(b=>b.onclick=()=>{let v=b.dataset.v;if(v==='true')v=true;if(v==='false')v=false;S.cfg[b.dataset.g]=v;save();home()});
   document.getElementById('start').onclick=()=>S.cfg.n==='mock'?mockStart():begin(pool(S.cfg));
+  cmtInit();
   loadAlbum();
 }
+
+function cmtList(){const box=document.getElementById('cmts');if(!box)return;const a=notes.get();
+  box.innerHTML=a.length?a.map(c=>`<div class="cmt"><div class="cmt-t">${esc(c.t)}</div><div class="meta"><span>${esc(c.d)}</span><button class="lnk" data-del="${esc(c.id)}">삭제</button></div></div>`).join(''):'<p class="note">아직 남긴 글이 없어요.</p>';
+  box.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(!b.dataset.armed){b.dataset.armed='1';b.textContent='한 번 더 누르면 삭제돼요';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='삭제'}},4000);return}
+    notes.set(notes.get().filter(c=>c.id!==b.dataset.del));cmtList()})}
+function cmtInit(){const ta=document.getElementById('cmt'),btn=document.getElementById('cmtadd');if(!ta)return;
+  const add=()=>{const t=ta.value.trim();if(!t){ta.focus();return}const now=new Date(),pad=x=>String(x).padStart(2,'0');
+    const d=`${now.getFullYear()}.${pad(now.getMonth()+1)}.${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+    if(notes.set([{id:now.getTime().toString(36)+Math.random().toString(36).slice(2,6),t,d},...notes.get()])){ta.value='';cmtList()}};
+  btn.onclick=add;ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();add()}});cmtList()}
 
 /* ---------- Test ---------- */
 let tick=null;

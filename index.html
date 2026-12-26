@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Leah's PSAT·SAT 연습실(리아 화이팅!)</title>
+<title>Leah's PSAT·SAT 연습실(리아 화이팅!) 아빠가 많이 사랑해</title>
 <meta name="claude:search" content="A practice room for the digital PSAT and SAT with a bank of more than 200,000 questions. Students pick the test, section, length and timing, then answer Reading and Writing and Math questions with answer elimination, mark-for-review, a question navigator and a math reference sheet. Results show an estimated score, accuracy by skill domain and an explanation for every question. Similar to a Bluebook-style mock test or SAT prep quiz.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;700&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
@@ -116,7 +116,7 @@ dialog::backdrop{background:#0008}
 </style>
 </head>
 <body>
-<main id="app"><div class="band top"><h1><span class="nw">Leah's PSAT·SAT 연습실</span><span class="nw">(리아 화이팅!)</span></h1><p>불러오는 중…</p></div></main>
+<main id="app"><div class="band top"><h1><span class="nw">Leah's PSAT·SAT 연습실</span><span class="nw">(리아 화이팅!)</span> <span class="nw">아빠가 많이 사랑해</span></h1><p>불러오는 중…</p></div></main>
 <dialog id="dlg"></dialog>
 <script src="q-rw.js"></script>
 <script src="q-m.js"></script>
@@ -283,7 +283,7 @@ function home(){
   const total=ss.reduce((t,s)=>t+howMany(c,s),0);
   const mins=Math.round(ss.reduce((t,s)=>t+howMany(c,s)*PER[s],0)/60);
   app.innerHTML=`<section class="band top"><div class="wrap hero"><div>
-  <h1><span class="nw">Leah's PSAT·SAT 연습실</span><span class="nw">(리아 화이팅!)</span></h1>
+  <h1><span class="nw">Leah's PSAT·SAT 연습실</span><span class="nw">(리아 화이팅!)</span> <span class="nw">아빠가 많이 사랑해</span></h1>
   <p>디지털 SAT와 PSAT 형식의 Reading &amp; Writing, Math 문제를 실제 시험처럼 시간을 재며 풀어 보세요. 끝나면 예상 점수와 영역별 정답률, 모든 문제의 해설을 보여 줍니다.</p>
   <div class="setup">
    <div class="row"><span class="lab">시험</span>${seg('exam','sat','SAT',c.exam)}${seg('exam','psat','PSAT 10 / NMSQT',c.exam)}</div>

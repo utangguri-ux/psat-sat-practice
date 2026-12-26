@@ -37,6 +37,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--pen);outline-of
 .go{min-height:52px;padding:10px 28px;border-radius:12px;border:0;background:var(--pen);color:#1d1a10;font-weight:800;font-size:17px;font-family:Archivo,"Noto Sans KR",sans-serif}
 .go:hover{filter:brightness(1.05)}
 .ghost{min-height:44px;padding:8px 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--card)}
+.album{display:flex;flex-wrap:wrap;justify-content:center;padding:10px 0 6px 18px}
+.album figure{margin:0 0 -18px -18px;padding:7px 7px 22px;background:#fff;border-radius:4px;box-shadow:0 6px 18px rgba(0,0,0,.22);transform:rotate(var(--r));transition:transform .2s,box-shadow .2s;position:relative}
+.album figure:hover{transform:rotate(0) scale(1.12);z-index:5;box-shadow:0 12px 30px rgba(0,0,0,.32)}
+.album img{display:block;height:clamp(120px,17vw,190px);width:auto;border-radius:2px}
 .sheet{width:100%;height:auto;max-height:420px}
 .note{font-size:13px;color:var(--mut)}
 .top .note{color:#a9cbc5}
@@ -344,6 +348,7 @@ const sheetSVG=()=>{
   </g></svg>`};
 
 function seg(group,val,label,cur){return `<button class="seg" data-g="${group}" data-v="${val}" aria-pressed="${cur===val}">${label}</button>`}
+const ALBUM=Array.from({length:18},(_,i)=>`<figure style="--r:${[-6,4,-3,7,-5,3,-7,5,-2,6,-4,2,-6,5,-3,7,-5,3][i]}deg"><img src="photos/p${String(i+1).padStart(2,'0')}.jpg" alt="Leah 사진 ${i+1}" loading="lazy" decoding="async"></figure>`).join('');
 function home(){
   const c=S.cfg,h=store.get();
   const ss=c.sec==='both'?['rw','m']:[c.sec];
@@ -361,6 +366,7 @@ function home(){
   </div>
   <p class="note" style="margin-top:12px">모든 문제는 이 페이지를 위해 새로 만든 연습 문제로, 아직 풀지 않은 문제부터 출제합니다. 점수는 정답률로 계산한 대략적인 추정치입니다.</p>
   </div><div>${sheetSVG()}</div></div></section>
+  <section class="band" style="background:var(--soft);padding-bottom:clamp(40px,5vw,64px)"><div class="wrap"><div class="album">${ALBUM}</div></div></section>
   <section class="band"><div class="wrap grid3">
    <div class="info"><div class="big">${cnt('rw','sat').toLocaleString('en-US')}</div><h3>Reading &amp; Writing</h3><p>어휘, 글의 구조, 정보·추론, 문법·문장부호, 연결어 등 4개 영역. 문제당 약 71초.</p></div>
    <div class="info"><div class="big">${cnt('m','sat').toLocaleString('en-US')}</div><h3>Math</h3><p>대수, 고급 수학, 문제해결·자료 분석, 기하·삼각법 4개 영역. 객관식과 직접 입력형. 문제당 약 95초.</p></div>

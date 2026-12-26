@@ -89,7 +89,47 @@ const P=[
 ['Several well-known writers first published their work under false names','Mary Ann Evans published her novels under the name George Eliot','e'],
 ['Some fish can survive out of water for long periods','the African lungfish can live in dried mud for months by breathing air','e'],
 ['Many cities have turned abandoned railway lines into parks','New York City\'s High Line was built on an old elevated freight line','e'],
-['Some animals sleep in unusual positions','sea otters often hold hands while sleeping so that they do not drift apart','e']
+['Some animals sleep in unusual positions','sea otters often hold hands while sleeping so that they do not drift apart','e'],
+['The first version of the app was difficult to use','the updated version is simple enough for young children','c'],
+['Most spiders spin webs to catch their prey','jumping spiders hunt by leaping onto insects','c'],
+['The ancient city was once home to tens of thousands of people','only a few stone walls remain today','c'],
+['Tomatoes are often treated as vegetables in cooking','botanists classify them as fruits','c'],
+['The test was expected to be extremely difficult','most students finished it with time to spare','c'],
+['Penguins are birds','they cannot fly','c'],
+['The river is calm near the town','it becomes fast and dangerous a few miles downstream','c'],
+['The author usually writes long novels','her newest book is a collection of very short stories','c'],
+['Online sales grew rapidly during the holiday season','sales in the company\'s physical stores declined','c'],
+['The bakery\'s bread is made entirely by hand','its cookies are produced by machine','c'],
+['The power went out across the city','traffic lights stopped working at many intersections','r'],
+['The bakery received a five-star review in a national magazine','lines began forming outside its door every morning','r'],
+['The roads were covered in ice','the school district canceled classes for the day','r'],
+['The team practiced every day for months','it played with remarkable confidence in the final game','r'],
+['The factory released chemicals into the river','many of the fish downstream died','r'],
+['The movie received glowing reviews from critics','theaters added extra showings to meet demand','r'],
+['The library extended its hours until midnight','more students began studying there in the evening','r'],
+['The old pipes in the building were made of lead','the city required the owners to replace them','r'],
+['The comet passed unusually close to Earth','it was visible to the naked eye for several nights','r'],
+['The museum began offering free admission on Sundays','attendance on those days nearly tripled','r'],
+['The new phone is lighter than the previous model','it has a larger screen','a'],
+['The national park protects rare species of birds','it preserves several ancient rock carvings','a'],
+['The community center offers free language classes','it provides job training for adults','a'],
+['Walking regularly improves heart health','it can reduce stress','a'],
+['The restaurant grows its own herbs on the roof','it buys its vegetables from nearby farms','a'],
+['The bridge carries thousands of cars each day','it has a separate lane for bicycles','a'],
+['The scientist published dozens of research papers','she mentored many young researchers','a'],
+['The city repaved its main roads','it added new crosswalks near every school','a'],
+['The museum\'s new exhibit features ancient jewelry','it includes interactive displays for children','a'],
+['The car runs entirely on electricity','its seats are made from recycled materials','a'],
+['Some animals change color with the seasons','the arctic fox\'s coat turns from brown in summer to white in winter','e'],
+['Many musical instruments are made from wood','violins are typically made from spruce and maple','e'],
+['Some birds appear to recognize themselves in a mirror','magpies have passed mirror tests in laboratory studies','e'],
+['Many English words come from Arabic','the word "algebra" comes from an Arabic term','e'],
+['Some plants trap and digest insects','the Venus flytrap snaps its leaves shut when an insect touches them','e'],
+['Several ancient wonders no longer exist','the Lighthouse of Alexandria was destroyed by earthquakes centuries ago','e'],
+['Some metals are extremely rare','platinum is far rarer than gold in Earth\'s crust','e'],
+['Many sports have changed their rules over time','early basketball games were played with peach baskets instead of hoops with open nets','e'],
+['Some insects travel remarkable distances','desert locusts can fly more than 100 kilometers in a single day','e'],
+['Some foods can last for an extremely long time','honey found in ancient Egyptian tombs was still edible thousands of years later','e']
 ];
 const TR={c:['However,'],r:['As a result,','Consequently,','Therefore,'],a:['Additionally,','Moreover,','In addition,'],e:['For example,','For instance,']};
 const KO={c:'대조(앞 내용과 반대되는 사실)',r:'인과(앞 내용의 결과)',a:'첨가(같은 방향의 사실을 하나 더)',e:'예시(앞 일반 진술의 구체적 사례)'};
@@ -100,9 +140,10 @@ P.forEach(([a,b],i)=>{const w=a.split(' '),lw=w.pop(),head=w.join(' '),bw=b.spli
  else add(`g-bound-${i+1}`,{d:'S',lv:'both',p:`${head} ______ ${rest}.`,q:'SE',c:[`${lw}. ${cap(b1)}`,`${lw}, ${b1}`,`${lw} ${b1}`,`${lw}, and, ${b1}`],a:0,e:'앞뒤 모두 독립절이므로 마침표로 두 문장을 나눕니다. 쉼표만 쓰면 comma splice, 아무것도 없으면 run-on, and 뒤의 쉼표는 오류입니다.'})});
 
 /* 연결어 */
-P.forEach(([a,b,r],i)=>{const right=pick(TR[r]),wrong=Object.keys(TR).filter(k=>k!==r).map(k=>pick(TR[k]));
+let _kP;P.forEach(([a,b,r],i)=>{if(i===80){_kP=rnd;rnd=mk(880101)}const right=pick(TR[r]),wrong=Object.keys(TR).filter(k=>k!==r).map(k=>pick(TR[k]));
  add(`g-trans-${i+1}`,{d:'E',lv:'both',p:`${a}. ______ ${b}.`,q:'T',c:[right,...wrong],a:0,e:`두 문장의 관계는 ${KO[r]}입니다. 따라서 ${right.replace(',','')}가 알맞습니다.`})});
 
+if(_kP)rnd=_kP;
 /* ---------- 주어-동사 수 일치 ---------- */
 const A=[
 ['The collection of antique maps',0,'displayed in the library\'s main hall.','b'],['The paintings in the museum\'s west wing',1,'on loan from a private collector.','b'],
@@ -124,12 +165,22 @@ const A=[
 ['The price of concert tickets',0,'risen sharply over the past five years.','h'],['The researchers studying the coral reef',1,'noticed signs of recovery in recent years.','h'],
 ['Neither of the proposals',0,'received enough votes to pass.','h'],['The houses on Maple Street',1,'stood for more than a century.','h'],
 ['The author of the popular mystery series',0,'written fifteen novels so far.','h'],['The tomatoes in the community garden',1,'grown larger than expected this summer.','h'],
-['Everyone on the hiking trip',0,'agreed to leave at dawn.','h'],['The leaders of the two countries',1,'met three times this year.','h']
+['Everyone on the hiking trip',0,'agreed to leave at dawn.','h'],['The leaders of the two countries',1,'met three times this year.','h'],
+['The list of ingredients',0,'printed on the back of the box.','b'],['The flowers in the window box',1,'blooming earlier than usual this spring.','b'],
+['The sound of the waves',0,'soothing to many visitors.','b'],['The paintings by the young artist',1,'now worth thousands of dollars.','b'],
+['A set of wooden blocks',0,'the most popular toy in the classroom.','b'],['The doors of the old church',1,'made of carved oak.','b'],
+['The history of the region\'s rivers',0,'the subject of a new documentary.','b'],['The cars parked along the street',1,'required to move by 8:00 a.m.','b'],
+['The supply of fresh water',0,'running low after the drought.','b'],['The coaches of the team',1,'meeting with parents tonight.','b'],
+['The box of old photographs',0,'found in the attic last winter.','p'],['The windows in the classroom',1,'replaced over the summer.','p'],
+['The crew of the ship',0,'praised for its quick response to the storm.','p'],['The songs on the band\'s first album',1,'recorded in a single week.','p'],
+['The cost of textbooks',0,'increased steadily for a decade.','h'],['The members of the city council',1,'debated the proposal for months.','h'],
+['A group of volunteers',0,'cleaned the beach every weekend this year.','h'],['The students in the robotics club',1,'built three robots this year.','h'],
+['The flock of geese',0,'returned to the same lake every spring for years.','h'],['The paintings in the hallway',1,'hung there since the school opened.','h']
 ];
 const VC={b:[['is','are','were','have been'],['are','is','was','has been']],p:[['was','were','are','have been'],['were','was','is','has been']],h:[['has','have','are','were'],['have','has','is','was']]};
 A.forEach(([s,pl,rest,t],i)=>{const head=s.replace(/^(The|A|Each|One|Neither|Everyone)\b/,'$1');
  add(`g-agree-${i+1}`,{d:'S',lv:/^(Neither|Each|One|The number|Everyone)/.test(s)?'sat':'both',p:`${s} ______ ${rest}`,q:'SE',c:VC[t][pl],a:0,
- e:`주어의 핵심은 "${head.split(/ (of|in|on|along|to|for|at|from|used|found|uncovered|discovered|studying)\b/)[0]}"(${pl?'복수':'단수'})입니다. 뒤에 붙은 수식어의 명사에 속지 마세요. ${t==='p'?'과거를 나타내므로':t==='h'?'현재완료이므로':'현재 시제이므로'} ${VC[t][pl][0]}가 정답입니다.`})});
+ e:`주어의 핵심은 "${head.split(/ (of|in|on|along|to|for|at|from|by|parked|used|found|uncovered|discovered|studying)\b/)[0]}"(${pl?'복수':'단수'})입니다. 뒤에 붙은 수식어의 명사에 속지 마세요. ${t==='p'?'과거를 나타내므로':t==='h'?'현재완료이므로':'현재 시제이므로'} ${VC[t][pl][0]}가 정답입니다.`})});
 
 /* ---------- 대명사 its / their ---------- */
 const N=[
@@ -144,7 +195,13 @@ const N=[
 ['The players celebrated ______ victory with a parade through town.',1],['The neighbors worked together to repair ______ fences after the storm.',1],
 ['The researchers published ______ findings in a medical journal.',1],['Many birds build ______ nests high in tall trees.',1],
 ['The twins celebrated ______ birthday at the beach.',1],['The farmers sold ______ vegetables at the weekend market.',1],
-['The scientists shared ______ data with labs around the world.',1],['The hikers refilled ______ water bottles at a mountain stream.',1]
+['The scientists shared ______ data with labs around the world.',1],['The hikers refilled ______ water bottles at a mountain stream.',1],
+['The bakery donated ______ leftover bread to a local shelter.',0],['The government announced ______ new energy policy on Tuesday.',0],
+['The jury reached ______ verdict after two days of discussion.',0],['The bridge is famous for ______ bright red color.',0],
+['The club elected ______ new president last week.',0],['The species is known for ______ unusual mating dance.',0],
+['The sisters opened ______ first restaurant in 2010.',1],['The engineers tested ______ design in a wind tunnel.',1],
+['Both companies reported ______ earnings on the same day.',1],['The visitors left ______ coats in the front hall.',1],
+['The puppies chased ______ tails around the yard.',1],['The two authors signed copies of ______ book after the talk.',1]
 ];
 N.forEach(([s,pl],i)=>add(`g-pron-${i+1}`,{d:'S',lv:'both',p:s,q:'SE',c:pl?['their','its','they\'re','there']:['its','their','it\'s','its\''],a:0,
  e:pl?'가리키는 대상이 복수이므로 복수 소유격 their를 씁니다. they\'re는 they are, there는 장소를 나타냅니다.':'가리키는 대상이 단수(하나의 단체·사물)이므로 단수 소유격 its를 씁니다. it\'s는 it is의 줄임말이고, its\'는 없는 형태입니다.'}));
@@ -166,7 +223,7 @@ const TB=[
  {one:'store',many:'stores',names:['Store 1','Store 2','Store 3','Store 4'],m:'weekly online orders',lo:90,hi:900,
   say:v=>`${f0(v)} weekly online orders`,sh:f0,more:'more weekly online orders',most:'the most weekly online orders',least:'the fewest weekly online orders',du:v=>`${f0(v)} orders`}];
 const distinct=a=>new Set(a).size===a.length;
-for(let i=0;i<72;i++){const t=TB[i%TB.length],ents=shuf(t.names).slice(0,i%3===2?4:3);
+let _kT;for(let i=0;i<144;i++){if(i===72){_kT=rnd;rnd=mk(880202)}const t=TB[i%TB.length],ents=shuf(t.names).slice(0,i%3===2?4:3);
  if(i%2===0){
   let v;do{v=ents.map(()=>ri(t.lo,t.hi))}while(!distinct(v));
   const k=v.indexOf(Math.max(...v)),lo=v.indexOf(Math.min(...v)),X=ents[k],oth=ents.map((e,j)=>j).filter(j=>j!==k),[a,b]=oth;
@@ -185,6 +242,7 @@ for(let i=0;i<72;i++){const t=TB[i%TB.length],ents=shuf(t.names).slice(0,i%3===2
    e:`주장은 "증가폭이 가장 크다"입니다. ${y2} − ${y1} 차이를 비교해야 합니다: ${ents.map((e,j)=>`${e} +${t.sh(inc[j])}`).join(', ')}. 특정 해의 수준이나 "모두 늘었다"는 증가폭 비교가 아닙니다.`});
  }}
 
+if(_kT)rnd=_kT;
 /* ---------- 노트 종합(두 대상 비교) ---------- */
 const SY=[{t:'bridge',nm:n=>`the ${n} Bridge`,v:'spans',sfx:'',u:'meters',cmp:'longer',lo:200,hi:3000},
  {t:'tower',nm:n=>`the ${n} Tower`,v:'rises',sfx:'',u:'meters',cmp:'taller',lo:60,hi:600},
@@ -194,7 +252,7 @@ const SY=[{t:'bridge',nm:n=>`the ${n} Bridge`,v:'spans',sfx:'',u:'meters',cmp:'l
  {t:'dam',nm:n=>`the ${n} Dam`,v:'is',sfx:' tall',u:'meters',cmp:'taller',lo:40,hi:300}];
 const NM=['Halden','Morrow','Vesta','Corran','Lindell','Ashby','Pellam','Tarrow','Quillon','Brenna','Ostrow','Kesh','Marlow','Aldren','Fenwick','Rosk'];
 const RG=['the northern province of Arvel','the coastal region of Senna','the highlands of Doral','the valley of Imra','the eastern district of Calto','the river basin of Ludra'];
-for(let i=0;i<72;i++){const s=SY[i%SY.length],[n1,n2]=shuf(NM).slice(0,2),[r1,r2]=shuf(RG).slice(0,2);let v1=ri(s.lo,s.hi),v2=ri(s.lo,s.hi);if(Math.abs(v1-v2)<10)continue;
+for(let i=0;i<144;i++){if(i===72)rnd=mk(880303);const s=SY[i%SY.length],[n1,n2]=shuf(NM).slice(0,2),[r1,r2]=shuf(RG).slice(0,2);let v1=ri(s.lo,s.hi),v2=ri(s.lo,s.hi);if(Math.abs(v1-v2)<10)continue;
  const A1=s.nm(n1),A2=s.nm(n2),big=v1>v2?[A1,v1,r1]:[A2,v2,r2],sm=v1>v2?[A2,v2]:[A1,v1],d=big[1]-sm[1],m=v=>`${f0(v)} ${s.u}${s.sfx}`;
  const notes=`<ul><li>${cap(A1)} is located in ${r1}.</li><li>It ${s.v} ${m(v1)}.</li><li>${cap(A2)} is located in ${r2}.</li><li>It ${s.v} ${m(v2)}.</li></ul>`;
  const goal=i%2?`emphasize how much ${s.cmp} ${big[0]} is than ${sm[0]}`:`compare the two ${s.t}s`;

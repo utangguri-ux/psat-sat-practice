@@ -31,7 +31,7 @@ const BC=[
  {intro:'A grocery store asked shoppers to name their favorite fruit.',cats:['Apples','Bananas','Grapes','Oranges','Mangoes'],who:'shoppers'},
  {intro:'A town survey asked households which kind of pet they own most.',cats:['Dogs','Cats','Fish','Birds','Rabbits'],who:'households'},
  {intro:'A museum asked visitors which exhibit they enjoyed most.',cats:['Dinosaurs','Space','Oceans','Ancient Egypt','Robots'],who:'visitors'}];
-for(let i=0;i<48;i++){const b=BC[i%BC.length],cats=shuf(b.cats).slice(0,4);let v;
+let _kB;for(let i=0;i<96;i++){if(i===48){_kB=rnd;rnd=mk(770404)}const b=BC[i%BC.length],cats=shuf(b.cats).slice(0,4);let v;
  do{v=[0,0,0].map(()=>2*ri(3,20));v.push(100-v[0]-v[1]-v[2])}while(new Set(v).size<4||v[3]<6||v[3]>50);
  const fig=bars(cats,v,Math.ceil(Math.max(...v)/10)*10,10,'Percent','%'),pc=j=>`${v[j]}%`;
  const top=v.indexOf(Math.max(...v)),low=v.indexOf(Math.min(...v)),oth=[0,1,2,3].filter(j=>j!==top);
@@ -46,6 +46,7 @@ for(let i=0;i<48;i++){const b=BC[i%BC.length],cats=shuf(b.cats).slice(0,4);let v
    e:`"두 배 이상"을 보이려면 두 값이 모두 필요합니다: ${pc(x)} > 2 × ${pc(y)} = ${2*v[y]}%. 한쪽 값만 있거나 "더 적다"만 말하는 보기는 두 배 이상이라는 것을 입증하지 못합니다.`});
  }}
 
+if(_kB)rnd=_kB;
 /* ---------- 선 그래프 추세 (I) ---------- */
 const LC=[
  {intro:'A park service tracked the number of visitors to a state park.',ylab:'Visitors (thousands)',what:'the number of visitors (in thousands)'},
@@ -54,7 +55,7 @@ const LC=[
  {intro:'A school recorded the number of students enrolled in its robotics club.',ylab:'Club members',what:'the number of club members'},
  {intro:'A farm recorded its annual honey production.',ylab:'Honey (kilograms)',what:'honey production (in kilograms)'},
  {intro:'A town tracked the number of local businesses offering online ordering.',ylab:'Businesses',what:'the number of businesses'}];
-for(let i=0;i<48;i++){const l=LC[i%LC.length],y0=pick([2015,2016,2017,2018]),xs=[0,1,2,3,4].map(k=>y0+k),st=pick([5,10]);let v=[ri(2,6)*st];
+let _kL;for(let i=0;i<96;i++){if(i===48){_kL=rnd;rnd=mk(770505)}const l=LC[i%LC.length],y0=pick([2015,2016,2017,2018]),xs=[0,1,2,3,4].map(k=>y0+k),st=pick([5,10]);let v=[ri(2,6)*st];
  const kind=i%2?'peak':'rise',pk=ri(2,3);
  for(let k=1;k<5;k++)v.push(kind==='rise'||k<=pk?v[k-1]+ri(1,3)*st:v[k-1]-ri(1,3)*st);if(Math.min(...v)<st)continue;
  const mx=Math.max(...v)+st,gs=mx/(st*2)<=8?st*2:st*4,ymax=Math.ceil(mx/gs)*gs,fig=lines(xs,v,ymax,gs,l.ylab),Y=k=>xs[k];
@@ -66,6 +67,7 @@ for(let i=0;i<48;i++){const l=LC[i%LC.length],y0=pick([2015,2016,2017,2018]),xs=
    e:'주장은 두 부분입니다: ① ' + Y(pk) + '까지 증가 ② 그 뒤 감소. 두 부분을 모두 보여 주는 보기만 주장을 뒷받침합니다. 최고점만, 또는 감소만 말하는 보기는 절반만 보여 줍니다.'});
  }}
 
+if(_kL)rnd=_kL;
 /* ---------- 연구 노트 종합 (E) ---------- */
 const RS=[
 ['Lina Haddad','an ecologist','city parks with more native plants attract more bird species','counted bird species in 40 city parks over two years','parks with more native plants hosted significantly more bird species'],
@@ -91,7 +93,24 @@ const RS=[
 ['Yuki Tanabe','an entomologist','streetlights reduce the number of moths that visit flowers at night','compared flowers growing near lit and unlit roads','flowers near streetlights received far fewer visits from moths'],
 ['Chloé Dubois','an art historian','a well-known painter reused old canvases','examined dozens of the painter\'s works with X-ray imaging','several of the paintings had earlier images hidden beneath them'],
 ['Isaac Mensah','a computer scientist','a phone app could detect potholes from the vibrations of moving cars','collected vibration data from phones in 200 cars','the app identified about 90 percent of the potholes later confirmed by city workers'],
-['Ana Morales','a psychologist','people are more generous after spending time in nature','had participants walk either through a park or along a busy street and then offered them a chance to donate to charity','participants who walked through the park donated more on average']];
+['Ana Morales','a psychologist','people are more generous after spending time in nature','had participants walk either through a park or along a busy street and then offered them a chance to donate to charity','participants who walked through the park donated more on average'],
+['Rosa Delgado','a marine ecologist','sea otters help kelp forests grow','compared kelp forests with and without sea otters along the coast','kelp forests with otters had far fewer sea urchins and much denser kelp'],
+['Daniel Cho','an acoustics engineer','sound-absorbing wall panels can reduce noise in school cafeterias','installed the panels in six cafeterias and measured sound levels before and after','average noise levels dropped by about 30 percent'],
+['Nadia Popescu','a sleep researcher','screen use before bed delays sleep in teenagers','asked 250 teenagers to record their screen use and bedtimes for a month','teenagers who used screens in the hour before bed fell asleep about 30 minutes later on average'],
+['Kwame Asante','an ornithologist','birds in cities sing at a higher pitch than birds in quiet forests','recorded the songs of one bird species in cities and in forests','city birds sang at noticeably higher pitches'],
+['Laura Bianchi','a food scientist','adding mushrooms to ground beef can reduce salt without affecting taste','served burgers with and without mushrooms to 100 taste testers','testers rated the lower-salt mushroom burgers just as highly'],
+['Tariq Hassan','a civil engineer','a new type of concrete can repair its own cracks','added limestone-producing bacteria to concrete samples and then cracked them','many of the cracks sealed themselves within a few weeks'],
+['Emily Novak','an anthropologist','people in a fishing village share food more often during poor fishing seasons','recorded food sharing in the village for two years','food sharing increased sharply during seasons with small catches'],
+['Hiro Sato','a physicist','a thin coating can keep solar panels cleaner','tested coated and uncoated panels outdoors for a year','coated panels collected less dust and produced about 6 percent more electricity'],
+['Amara Obi','a public health researcher','text-message reminders help patients take their medicine on time','sent daily reminders to half of a group of 500 patients','patients who received reminders missed fewer doses'],
+['Lucas Moreau','a historian','a medieval town\'s wealth came mainly from wool','examined the town\'s tax and trade records','wool made up most of the goods that the town exported'],
+['Sofia Ruiz','a primatologist','young chimpanzees learn to use tools by watching their mothers','filmed young chimpanzees in the wild for five years','young chimpanzees whose mothers used tools often began using tools earlier'],
+['Ben Carter','a transportation researcher','lower speed limits reduce serious crashes in neighborhoods','compared crash records before and after a city lowered its speed limits','serious crashes fell by about a quarter'],
+['Ingrid Larsen','a glaciologist','a glacier in Norway is melting faster than in the past','compared satellite images of the glacier taken over 40 years','the glacier lost ice more than twice as fast in the most recent decade as in earlier decades'],
+['Javier Ortega','a music educator','taking music lessons is linked to higher math scores','compared the math scores of students who did and did not take music lessons','students who took music lessons scored slightly higher, though the difference was small'],
+['Mina Rahimi','a plant biologist','plants can warn nearby plants of insect attacks','exposed tomato plants to air from plants being eaten by caterpillars','the exposed plants began producing their own insect-repelling chemicals'],
+['Peter Walsh','an economist','a four-day workweek affects employee productivity','tracked productivity at 30 companies that switched to a four-day workweek','most of the companies reported that productivity stayed the same or improved']
+];
 const RG=[['aim','present the aim of the study','연구의 목적(무엇을 알아내려 했는가)'],['method','describe how the study was conducted','연구 방법(어떻게 했는가)'],['find','present the study\'s results','연구 결과(무엇을 발견했는가)']];
 RS.forEach(([n,f,qq,m,r],i)=>{const S={aim:`${n}, ${f}, set out to learn whether ${qq}.`,method:`To answer the research question, ${n} ${m}.`,find:`${n}'s study showed that ${r}.`,intro:`${n} is ${f}.`};
  const notes=`<ul><li>${n} is ${f}.</li><li>${n} wanted to know whether ${qq}.</li><li>To find out, ${n} ${m}.</li><li>${n} found that ${r}.</li></ul>`;
@@ -127,7 +146,18 @@ const VT=[
 ['The comet last passed near Earth in 1986, and astronomers expect that it ______ again in 2061.','will return','returned','has returned','had returned','"expect" + 2061(미래) → will return.'],
 ['Before the invention of the telephone, people ______ mainly on letters to communicate over long distances.','relied','rely','will rely','are relying','전화 발명 이전(과거) → relied.'],
 ['Scientists ______ the new species last month after years of searching.','identified','identify','have been identifying','will identify','"last month" 과거 → identified.'],
-['Currently, the factory ______ about 500 cars per day.','produces','produced','had produced','will have produced','"Currently" → 현재 produces.']];
+['Currently, the factory ______ about 500 cars per day.','produces','produced','had produced','will have produced','"Currently" → 현재 produces.'],
+['In 1492, Columbus ______ across the Atlantic Ocean.','sailed','sails','has sailed','will sail','"In 1492" 과거 → sailed.'],
+['Since the new manager arrived, the store\'s sales ______ steadily.','have risen','rose','had risen','will rise','"Since + 과거 사건"(그때부터 지금까지) → 현재완료 have risen.'],
+['By the time the concert began, the crowd ______ for three hours.','had been waiting','is waiting','waits','will wait','공연이 시작된(과거) 시점까지 계속된 동작 → had been waiting.'],
+['Tomorrow, the students ______ their science projects to the judges.','will present','presented','have presented','had presented','"Tomorrow" → 미래 will present.'],
+['When the earthquake struck, most residents ______ asleep.','were','are','will be','have been','지진이 일어난(과거) 때의 상태 → were.'],
+['By next June, the bridge ______ for exactly one hundred years.','will have stood','stood','has stood','had stood','"By next June"(미래 시점까지 지속) → 미래완료 will have stood.'],
+['For the past three years, the club ______ a charity race every spring.','has organized','organizes','will organize','had organized','"For the past three years"(지금까지) → 현재완료 has organized.'],
+['Dinosaurs ______ out about 66 million years ago.','died','die','have died','will die','"about 66 million years ago" 과거 → died.'],
+['The researchers expect that the results ______ next month.','will be published','were published','had been published','have been published','"next month" → 미래 will be published.'],
+['Every year since 2010, the school ______ a science fair in May.','has held','holds','held','will hold','"Every year since 2010"(지금까지 반복) → 현재완료 has held.']
+];
 VT.forEach(([s,r,w1,w2,w3,e],i)=>add(`g-tense-${i+1}`,{d:'S',lv:'both',p:s,q:'SE',c:[r,w1,w2,w3],a:0,e}));
 
 /* ---------- 수식어 위치(dangling modifier) (S) ---------- */
@@ -153,7 +183,16 @@ const DM=[
 ['Unable to find the key,','the twins climbed in through an open window.','an open window let the twins inside.','the house was entered through an open window.','the open window was the twins\' only way in.','the twins'],
 ['Rising more than 8,000 meters above sea level,','Mount Everest attracts climbers from around the world.','climbers from around the world are drawn to Mount Everest.','many climbers dream of reaching the top of Mount Everest.','the Himalayas include Mount Everest and several other giant peaks.','Mount Everest'],
 ['Eager to start the experiment,','the students arrived at the lab an hour early.','the lab was opened an hour early for the students.','an hour early was when the students arrived at the lab.','the experiment began an hour early.','the students'],
-['Grown in the cool highlands,','the coffee has a bright, fruity flavor.','farmers produce coffee with a bright, fruity flavor.','many people praise the coffee\'s bright, fruity flavor.','a bright, fruity flavor is what makes the coffee famous.','the coffee']];
+['Grown in the cool highlands,','the coffee has a bright, fruity flavor.','farmers produce coffee with a bright, fruity flavor.','many people praise the coffee\'s bright, fruity flavor.','a bright, fruity flavor is what makes the coffee famous.','the coffee'],
+['Hidden beneath the floorboards,','the letters had remained unread for nearly a century.','nobody had read the letters for nearly a century.','a century passed before anyone read the letters.','the family never knew about the letters.','the letters'],
+['Determined to improve her score,','Keisha studied for an hour every evening.','an hour every evening was spent studying by Keisha.','studying every evening helped Keisha.','Keisha\'s score improved after an hour of study each evening.','Keisha'],
+['Carved from a single block of marble,','the statue weighs more than six tons.','sculptors needed years to finish the statue.','more than six tons is the weight of the statue.','visitors are amazed by the statue\'s size.','the statue'],
+['Having practiced for months,','the choir gave a flawless performance.','the performance by the choir was flawless.','a flawless performance was given by the choir.','the audience enjoyed the choir\'s flawless performance.','the choir'],
+['Native to the rainforests of South America,','the poison dart frog has brightly colored skin.','brightly colored skin covers the poison dart frog.','many visitors are surprised by the poison dart frog\'s colors.','scientists study the poison dart frog\'s bright colors.','the poison dart frog'],
+['Looking out the airplane window,','Omar could see the coastline far below.','the coastline could be seen far below by Omar.','the coastline appeared far below.','the view of the coastline amazed Omar.','Omar'],
+['First performed in 1913,','the ballet shocked many members of its original audience.','many members of the original audience were shocked by the ballet.','the original audience was shocked by the ballet.','critics wrote harshly about the ballet.','the ballet'],
+['Worried about the approaching storm,','the farmers moved their animals into the barn.','the animals were moved into the barn by the farmers.','the barn was where the farmers moved their animals.','the storm caused the farmers to move their animals.','the farmers']
+];
 DM.forEach(([lead,r,w1,w2,w3,who],i)=>add(`g-mod-${i+1}`,{d:'S',lv:i%2?'sat':'both',p:`${lead} ______`,q:'SE',c:[r,w1,w2,w3],a:0,
  e:`앞의 수식어구 "${lead.slice(0,-1)}"의 행위자/대상은 ${who}입니다. 쉼표 바로 뒤에 수식받는 대상(${who})이 주어로 와야 합니다. 나머지 보기는 다른 말이 주어 자리에 와서 수식어가 엉뚱한 대상을 꾸미게 됩니다.`}));
 
@@ -188,7 +227,28 @@ const AP=[
 ['Gabriel García Márquez','a Colombian novelist','won the Nobel Prize in Literature in 1982.'],
 ['Mercury','the closest planet to the Sun','completes an orbit in about 88 days.'],
 ['Toni Morrison','an American novelist','won the Nobel Prize in Literature in 1993.'],
-['The blue whale','the largest animal known to have ever lived','feeds mainly on tiny shrimplike animals called krill.']];
+['The blue whale','the largest animal known to have ever lived','feeds mainly on tiny shrimplike animals called krill.'],
+['Neptune','the eighth planet from the Sun','has the fastest winds measured in the solar system.'],
+['The kiwi','a flightless bird native to New Zealand','lays very large eggs relative to its body size.'],
+['Nelson Mandela','a South African leader','became the country\'s first Black president in 1994.'],
+['The Mississippi River','one of the longest rivers in North America','flows into the Gulf of Mexico.'],
+['Isaac Newton','an English mathematician and physicist','described the laws of motion and universal gravitation.'],
+['The Colosseum','an ancient amphitheater in Rome','could hold tens of thousands of spectators.'],
+['Jane Austen','an English novelist','wrote <i>Pride and Prejudice</i>.'],
+['The emperor penguin','the largest of all penguin species','breeds during the harsh Antarctic winter.'],
+['Ludwig van Beethoven','a German composer','continued to compose music after losing his hearing.'],
+['Charles Darwin','an English naturalist','proposed the theory of evolution by natural selection.'],
+['The Taj Mahal','a white marble mausoleum in India','was built in the seventeenth century.'],
+['Katherine Johnson','a NASA mathematician','calculated flight paths for early American space missions.'],
+['Pablo Picasso','a Spanish artist','helped develop the style known as Cubism.'],
+['Iceland','an island nation in the North Atlantic','gets much of its energy from geothermal sources.'],
+['The giraffe','the tallest living land animal','can reach leaves high in acacia trees.'],
+['William Shakespeare','an English playwright','wrote <i>Romeo and Juliet</i>.'],
+['The Amazon River','the largest river in the world by volume of water','empties into the Atlantic Ocean.'],
+['Harriet Tubman','an abolitionist born in Maryland','guided many enslaved people to freedom.'],
+['The koala','a tree-dwelling marsupial from Australia','feeds almost entirely on eucalyptus leaves.'],
+['Leonardo da Vinci','an Italian Renaissance artist','painted the <i>Mona Lisa</i>.']
+];
 AP.forEach(([S,ap,pr],i)=>{const w=ap.split(' '),last=w.pop(),head=w.join(' '),sw=S.split(' '),sl=sw.pop(),sh=sw.join(' ');
  add(`g-appos-${3*i+1}`,{d:'S',lv:'both',p:`${S}, ${head}${head?' ':''}______ ${pr}`,q:'SE',c:[last+',',last,last+';',last+'—'],a:0,e:`"${ap}"는 ${S}를 설명하는 삽입구(동격)입니다. 쉼표로 열었으므로 쉼표로 닫아야 합니다. 세미콜론이나 대시를 쓰거나 아무것도 없으면 짝이 맞지 않습니다.`});
  add(`g-appos-${3*i+2}`,{d:'S',lv:'sat',p:`${S}—${head}${head?' ':''}______ ${pr}`,q:'SE',c:[last+'—',last+',',last,last+';'],a:0,e:`삽입구 "${ap}"를 대시로 열었으므로 대시로 닫아야 합니다. 여는 부호와 닫는 부호는 같은 종류여야 합니다.`});
@@ -219,7 +279,20 @@ const PO=[
 ['city','cities','Several ______ mayors met to discuss regional transportation.',1],
 ['city','cities','The ______ oldest bridge was built in 1824.',0],
 ['author','authors','The anthology collects many ______ essays about growing up.',1],
-['author','authors','The ______ first novel was rejected by eleven publishers.',0]];
+['author','authors','The ______ first novel was rejected by eleven publishers.',0],
+['teacher','teachers','All of the ______ classrooms were repainted over the summer.',1],
+['teacher','teachers','Each ______ classroom has its own small library.',0],
+['dog','dogs','Both ______ leashes were hanging by the door.',1],
+['dog','dogs','The ______ only toy was a worn-out tennis ball.',0],
+['musician','musicians','The four ______ instruments were tuned before the concert.',1],
+['musician','musicians','One ______ violin was damaged during the flight.',0],
+['planet','planets','Several ______ moons are larger than the planet Mercury.',1],
+['planet','planets','Each ______ orbit around the Sun takes a different amount of time.',0],
+['nurse','nurses','The hospital honored all of the ______ hard work during the crisis.',1],
+['nurse','nurses','The head ______ schedule was posted on the wall.',0],
+['family','families','Many ______ homes were damaged by the flood.',1],
+['family','families','Each ______ home received a new smoke detector.',0]
+];
 PO.forEach(([s,p,fr,pl],i)=>add(`g-poss-${i+1}`,{d:'S',lv:'both',p:fr,q:'SE',c:pl?[p+'\'',s+'\'s',p,p+'\'s']:[s+'\'s',p+'\'',p,s],a:0,
  e:pl?`앞의 단어(Several/All/Both/two 등)로 보아 소유자는 여럿입니다. -s로 끝나는 복수 명사의 소유격은 아포스트로피만 붙인 ${p}'입니다.`:`앞의 단어(Each/One/The 등)로 보아 소유자는 하나입니다. 단수 명사의 소유격은 ${s}'s입니다. 뒤에 명사가 오므로 소유격이 필요합니다.`}));
 
@@ -264,7 +337,38 @@ const VC=[
 ['The city\'s population has grown ______ over the past century, rising from 50,000 to more than two million.','dramatically','slightly','barely','temporarily','5만 → 200만 이상 → 극적으로. dramatically.'],
 ['The editor praised the essay for its ______ prose, which conveyed complex ideas in simple, direct sentences.','lucid','convoluted','ornate','careless','단순하고 직접적인 문장 → 명료한. lucid.'],
 ['The hikers ______ their supplies carefully, since the next village was three days away.','rationed','wasted','discarded','sold','다음 마을까지 사흘 → 아껴 나눠 썼다. rationed.'],
-['The documentary offers a ______ portrait of the inventor, showing both her brilliant successes and her costly mistakes.','balanced','flattering','hostile','superficial','성공과 실수를 모두 보여 줌 → 균형 잡힌. balanced.']];
+['The documentary offers a ______ portrait of the inventor, showing both her brilliant successes and her costly mistakes.','balanced','flattering','hostile','superficial','성공과 실수를 모두 보여 줌 → 균형 잡힌. balanced.'],
+['The novel\'s plot is so ______ that readers often need to reread chapters to keep track of its many characters and timelines.','intricate','simple','predictable','brief','등장인물과 시간대가 많아 다시 읽어야 한다 → 복잡한. intricate.'],
+['The mayor\'s plan received ______ support: nearly every resident who attended the meeting spoke in favor of it.','widespread','limited','reluctant','hidden','거의 모든 주민이 찬성 → 폭넓은. widespread.'],
+['The hikers were ______ by the sudden storm and had to wait in a cave until it passed.','stranded','encouraged','guided','refreshed','동굴에서 지나가길 기다려야 했다 → 발이 묶인. stranded.'],
+['Although the company\'s first product failed, its founders remained ______ and launched a second product the following year.','resilient','discouraged','indifferent','careless','실패에도 다음 해 새 제품을 출시 → 회복력 있는. resilient.'],
+['The scientist\'s hypothesis was ______ by the experiment: the results matched her predictions exactly.','confirmed','disproven','ignored','abandoned','결과가 예측과 정확히 일치 → 확인되었다. confirmed.'],
+['The river\'s water was so ______ that the stones on the bottom were clearly visible.','transparent','murky','polluted','muddy','바닥의 돌이 선명히 보임 → 투명한. transparent.'],
+['The speaker paused ______ before answering, carefully considering each word.','deliberately','hastily','angrily','accidentally','각 단어를 신중히 고려 → 의도적으로, 신중하게. deliberately.'],
+['The small town\'s economy is heavily ______ on tourism; when visitors stopped coming, many businesses closed.','dependent','independent','generous','demanding','관광객이 끊기자 가게들이 문을 닫음 → 의존적인. dependent.'],
+['The ancient bowl was ______ well preserved; even its painted designs looked almost new.','remarkably','poorly','barely','recently','그림까지 거의 새것 같다 → 놀랍도록. remarkably.'],
+['Critics praised the film\'s ______ portrayal of village life, noting that every detail felt true to the period.','authentic','exaggerated','careless','modern','모든 디테일이 시대에 충실 → 진정성 있는. authentic.'],
+['The two scientists ______ on the project for years, sharing data and co-writing several papers.','collaborated','competed','argued','failed','데이터 공유, 공동 논문 → 협력했다. collaborated.'],
+['The guard asked visitors to keep their distance from the ______ sculpture, which could crack if touched.','delicate','massive','sturdy','famous','만지면 금이 갈 수 있다 → 연약한. delicate.'],
+['The teacher\'s explanation ______ the students\' confusion, and they were finally able to solve the problem.','dispelled','increased','created','ignored','마침내 문제를 풀 수 있었다 → 혼란을 없앴다. dispelled.'],
+['The region\'s soil is extremely ______, producing large harvests of wheat and corn every year.','fertile','barren','rocky','dry','매년 큰 수확 → 비옥한. fertile.'],
+['The witness\'s account was ______ with the security footage, which showed exactly what she had described.','consistent','inconsistent','unrelated','confused','묘사한 그대로 영상에 나옴 → 일치하는. consistent.'],
+['The athlete\'s ______ training schedule included two practices a day, six days a week.','rigorous','relaxed','occasional','flexible','하루 두 번, 주 6일 → 혹독한. rigorous.'],
+['The author\'s memoir is ______, revealing private struggles that she had never discussed publicly.','candid','guarded','fictional','vague','공개적으로 말한 적 없는 어려움을 드러냄 → 솔직한. candid.'],
+['Because the evidence was ______, the jury could not reach a confident decision.','inconclusive','overwhelming','clear','decisive','확신 있는 결정을 내리지 못함 → 결정적이지 않은. inconclusive.'],
+['The festival ______ people from many different cultures, who gather each year to share food and music.','unites','divides','excludes','confuses','여러 문화의 사람들이 모여 나눔 → 하나로 모은다. unites.'],
+['The doctor\'s ______ diagnosis allowed the patient to begin treatment before the illness became serious.','prompt','delayed','incorrect','expensive','심각해지기 전에 치료 시작 → 신속한. prompt.'],
+['The city\'s skyline has been ______ by dozens of new towers built over the past decade.','transformed','preserved','ignored','hidden','수십 개의 새 고층 건물 → 완전히 바뀌었다. transformed.'],
+['Early maps of the region were often ______, showing rivers and mountains in the wrong places.','inaccurate','detailed','beautiful','reliable','강과 산이 엉뚱한 곳에 → 부정확한. inaccurate.'],
+['The student\'s essay was ______: it was less than a page long but made its point clearly.','succinct','rambling','incomplete','repetitive','한 쪽도 안 되지만 요점이 분명 → 간결한. succinct.'],
+['After years of ______, the two neighboring towns finally agreed to share a single fire department.','negotiation','celebration','silence','construction','마침내 합의 → 협상. negotiation.'],
+['The magician\'s tricks ______ the audience, who could not figure out how any of them were done.','baffled','bored','informed','annoyed','어떻게 했는지 알 수 없었다 → 어리둥절하게 했다. baffled.'],
+['The new policy is meant to ______ waste by encouraging residents to recycle and compost.','reduce','increase','display','measure','재활용·퇴비화 장려 → 줄이다. reduce.'],
+['The village\'s customs have ______ for centuries, passed down from parents to children.','endured','vanished','disappeared','weakened','대대로 전해짐 → 지속되었다. endured.'],
+['The architect\'s design is both ______ and practical, combining graceful curves with efficient use of space.','elegant','clumsy','dull','fragile','우아한 곡선 → 세련된. elegant.'],
+['The report ______ several problems with the city\'s water system, including leaking pipes and outdated filters.','identified','concealed','solved','invented','새는 파이프·낡은 필터 등을 지적 → 밝혀냈다. identified.'],
+['The professor\'s lectures were so ______ that students often stayed after class to keep discussing the ideas.','engaging','monotonous','confusing','brief','수업 뒤에도 남아 토론 → 흥미를 끄는. engaging.']
+];
 VC.forEach(([s,r,w1,w2,w3,e],i)=>add(`g-vocab-${i+1}`,{d:'C',lv:i%3===2?'sat':'both',p:s,q:'W',c:[r,w1,w2,w3],a:0,e}));
 
 window.QX=(window.QX||[]).concat(out);

@@ -154,7 +154,7 @@ const T=[
 ];
 
 const out=[];
-T.forEach((t,ti)=>{const seenQ=new Set();let n=0;for(let s=0;s<8000&&n<40;s++){rnd=mk(55000+1000*(ti+1)+s*7919);let r=null;try{r=t.make()}catch(e){r=null}
+T.forEach((t,ti)=>{const seenQ=new Set();let n=0;for(let s=0;s<16000&&n<80;s++){rnd=mk(55000+1000*(ti+1)+s*7919);let r=null;try{r=t.make()}catch(e){r=null}
  if(!r||r._bad||r._ok===false)continue;const key=(r.p||'')+r.q;if(seenQ.has(key))continue;seenQ.add(key);n++;delete r._ok;
  out.push(Object.assign({id:`g-${t.id}-${n}`,s:'m',d:t.d,lv:t.lv},r))}});
 window.QX=(window.QX||[]).concat(out);

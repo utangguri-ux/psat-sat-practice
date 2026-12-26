@@ -159,8 +159,8 @@ const T=[
 ];
 
 const out=[];
-T.forEach((t,ti)=>{const seenQ=new Set();let n=0;const want=40;for(let s=0;s<6000&&n<want;s++){rnd=mk(1000*(ti+1)+s*7919);let r=null;try{r=t.make()}catch(e){r=null}if(!r||seenQ.has(r.q))continue;seenQ.add(r.q);n++;
+T.forEach((t,ti)=>{const seenQ=new Set();let n=0;const want=80;for(let s=0;s<12000&&n<want;s++){rnd=mk(1000*(ti+1)+s*7919);let r=null;try{r=t.make()}catch(e){r=null}if(!r||seenQ.has(r.q))continue;seenQ.add(r.q);n++;
  out.push(Object.assign({id:`g-${t.id}-${n}`,s:'m',d:t.d,lv:t.lv},r))}});
-const key=q=>(q.p||'')+q.q+JSON.stringify(q.c||q.a),have=new Set((window.QX||[]).map(key));
+const key=q=>(q.p||'')+q.q,have=new Set((window.QX||[]).map(key));
 window.QX=(window.QX||[]).concat(out.filter(q=>!have.has(key(q))));
 })();

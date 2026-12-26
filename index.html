@@ -270,8 +270,29 @@ const fresh=()=>({view:'home',cfg:{exam:'sat',sec:'both',n:'short',timed:true},i
 const store={get(){try{return JSON.parse(localStorage.getItem('psatsat.hist')||'[]')}catch(e){return[]}},add(r){try{const h=store.get();h.unshift(r);localStorage.setItem('psatsat.hist',JSON.stringify(h.slice(0,12)))}catch(e){}}};
 const seen={get(){try{return JSON.parse(localStorage.getItem('psatsat.seen')||'{}')}catch(e){return{}}},add(ids){try{const m=seen.get();ids.forEach(i=>m[i]=(m[i]||0)+1);localStorage.setItem('psatsat.seen',JSON.stringify(m))}catch(e){}}};
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-/* 리아의 한마디: 이 기기(브라우저)에만 저장 */
-const notes={get(){try{return JSON.parse(localStorage.getItem('psatsat.notes')||'[]')}catch(e){return[]}},set(a){try{localStorage.setItem('psatsat.notes',JSON.stringify(a.slice(0,300)));return true}catch(e){return false}}};
+/* 리아의 한마디 게시판
+   - GitHub 사이트에 로그인하면 비공개 저장소(NOTE.repo)의 notes.json 에 올려서, 로그인한 어느 기기에서나 보입니다.
+   - 저장소 토큰은 로그인 열쇠(사진과 같은 AES-GCM 열쇠)로 암호화되어 있어 아이디·비밀번호 없이는 쓸 수 없습니다(tools/set-notes-token.js).
+   - 토큰이 설정되기 전이거나 다른 곳(Claude 아티팩트, 로컬)에서는 이 기기에만 저장합니다. */
+const NOTE={repo:'utangguri-ux/leah-notes',t:''};
+const nlocal={get(){try{return JSON.parse(localStorage.getItem('psatsat.notes')||'[]')}catch(e){return[]}},set(a){try{localStorage.setItem('psatsat.notes',JSON.stringify(a.slice(0,300)));return true}catch(e){return false}}};
+const unhex=h=>new Uint8Array(h.match(/../g).map(x=>parseInt(x,16)));
+let ntokP=null;
+const noteTok=()=>{if(!gated||!/^[0-9a-f]{80,}$/.test(NOTE.t)||!authed())return Promise.resolve(null);
+  return ntokP||(ntokP=(async()=>{const k=await crypto.subtle.importKey('raw',unhex(localStorage.getItem('psatsat.pk')),'AES-GCM',false,['decrypt']);const b=unhex(NOTE.t);
+    return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12)))})().catch(()=>null))};
+const NAPI=`https://api.github.com/repos/${NOTE.repo}/contents/notes.json`;
+async function rget(tok){const r=await fetch(NAPI,{headers:{Authorization:'Bearer '+tok,Accept:'application/vnd.github+json'},cache:'no-store'});if(!r.ok)throw Object.assign(new Error('get'),{status:r.status});
+  const j=await r.json(),bin=atob(j.content.replace(/\s/g,''));const txt=new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0)));let list=[];try{list=JSON.parse(txt||'[]')}catch(e){}return{list:Array.isArray(list)?list:[],sha:j.sha}}
+async function rput(tok,list,sha,msg){const by=new TextEncoder().encode(JSON.stringify(list,null,1));let bin='';by.forEach(x=>bin+=String.fromCharCode(x));
+  const r=await fetch(NAPI,{method:'PUT',headers:{Authorization:'Bearer '+tok,Accept:'application/vnd.github+json'},body:JSON.stringify({message:msg,content:btoa(bin),sha})});if(!r.ok)throw Object.assign(new Error('put'),{status:r.status})}
+const notes={mode:'local',
+  async list(){const tok=await noteTok();if(!tok){this.mode='local';return nlocal.get()}
+    this.mode='remote';let {list,sha}=await rget(tok);const loc=nlocal.get();
+    if(loc.length){const ids=new Set(list.map(c=>c.id));list=[...list,...loc.filter(c=>!ids.has(c.id))].sort((x,y)=>(y.id>x.id)-(y.id<x.id));await rput(tok,list,sha,'move notes from device');nlocal.set([])}
+    return list},
+  async change(fn,msg){const tok=await noteTok();if(!tok){const a=fn(nlocal.get());if(!nlocal.set(a))throw new Error('local');return a}
+    for(let k=0;;k++){const {list,sha}=await rget(tok);const a=fn(list).slice(0,500);try{await rput(tok,a,sha,msg);return a}catch(e){if(k>=2||![409,422].includes(e.status))throw e}}}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=s=>{s=Math.max(0,s|0);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const num=v=>{v=String(v).trim().replace(/\s/g,'').replace('−','-');if(!v)return NaN;if(/^-?\d*\.?\d+\/-?\d*\.?\d+$/.test(v)){const[a,b]=v.split('/');return +a/+b}return /^-?\d*\.?\d+$/.test(v)?+v:NaN};
@@ -430,8 +451,8 @@ function home(){
   </div></section>
   <section class="band"><div class="wrap" style="max-width:860px">
    <h2>리아의 한마디</h2>
-   <p class="note" style="margin-top:8px">오늘 공부한 느낌, 어려웠던 문제, 하고 싶은 말을 자유롭게 남겨 보세요. 남긴 글은 이 기기에 저장돼요.</p>
-   <div class="cmt-form"><textarea id="cmt" maxlength="500" placeholder="예: 오늘은 문법 문제가 쉬웠어요! 수학 기하는 조금 더 연습할래요." aria-label="코멘트 쓰기"></textarea><button class="go" id="cmtadd">남기기</button></div>
+   <p class="note" style="margin-top:8px" id="cmtwhere">오늘 공부한 느낌, 어려웠던 문제, 하고 싶은 말을 자유롭게 남겨 보세요.</p>
+   <div class="cmt-form"><textarea id="cmt" maxlength="500" placeholder="예: 오늘은 문법 문제가 쉬웠어요! 수학 기하는 조금 더 연습할래요." aria-label="코멘트 쓰기"></textarea><div style="display:flex;flex-direction:column;gap:8px;align-items:stretch"><select id="cmtw" aria-label="쓴 사람" style="font:inherit;padding:8px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)"><option value="리아">리아가 씀</option><option value="아빠">아빠가 씀</option></select><button class="go" id="cmtadd">남기기</button></div></div>
    <div class="note" id="cmtst" role="status" style="margin-top:10px"></div>
    <div class="cmts" id="cmts"></div>
   </div></section>
@@ -449,7 +470,7 @@ function home(){
 
 /* 아빠에게 보내기: 받는 사람·제목·내용이 채워진 메일 창을 연다. 메일 앱이 없으면 복사해서 보내도록 안내 */
 const DAD=['austinpower02','yahoo.com'].join('@');
-const cmtText=a=>a.map(c=>`[리아의 한마디] ${c.d}\n${c.t}`).join('\n\n');
+const cmtText=a=>a.map(c=>`[리아의 한마디] ${c.w?c.w+' · ':''}${c.d}\n${c.t}`).join('\n\n');
 function cmtSt(msg,text){const el=document.getElementById('cmtst');if(!el)return;el.textContent=msg;if(text!=null){const ta=document.createElement('textarea');ta.readOnly=true;ta.value=text;ta.setAttribute('aria-label','보낼 글');el.appendChild(ta);ta.focus();ta.select()}}
 function sendDad(text,n){
   const subj=n>1?`리아의 한마디 ${n}개`:'리아의 한마디';
@@ -457,16 +478,27 @@ function sendDad(text,n){
   cmtSt(`메일 창이 열리면 "보내기"를 눌러 주세요. (받는 사람: ${DAD})`);
   const el=document.getElementById('cmtst');if(!el)return;const b=document.createElement('button');b.className='lnk';b.textContent='메일 창이 안 열려요';
   b.onclick=async()=>{try{await navigator.clipboard.writeText(text);cmtSt(`글을 복사했어요. 메일 앱에서 ${DAD} 로 붙여넣어 보내 주세요.`)}catch(e){cmtSt(`아래 글을 복사해서 ${DAD} 로 보내 주세요.`,text)}};el.appendChild(document.createTextNode(' '));el.appendChild(b)}
-function cmtList(){const box=document.getElementById('cmts');if(!box)return;const a=notes.get();
-  box.innerHTML=a.length?(a.length>1?'<div style="display:flex;justify-content:flex-end"><button class="send" id="sendall">전체 아빠에게 보내기</button></div>':'')+a.map(c=>`<div class="cmt"><div class="cmt-t">${esc(c.t)}</div><div class="meta"><span>${esc(c.d)}</span><span class="acts"><button class="send" data-send="${esc(c.id)}">아빠에게 보내기</button><button class="lnk" data-del="${esc(c.id)}">삭제</button></span></div></div>`).join(''):'<p class="note">아직 남긴 글이 없어요.</p>';
-  box.querySelectorAll('[data-send]').forEach(b=>b.onclick=()=>{const c=notes.get().find(c=>c.id===b.dataset.send);if(c)sendDad(cmtText([c]),1)});
-  const all=document.getElementById('sendall');if(all)all.onclick=()=>{const a=notes.get().slice().reverse();sendDad(cmtText(a),a.length)};
-  box.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(!b.dataset.armed){b.dataset.armed='1';b.textContent='한 번 더 누르면 삭제돼요';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='삭제'}},4000);return}
-    notes.set(notes.get().filter(c=>c.id!==b.dataset.del));cmtSt('');cmtList()})}
-function cmtInit(){const ta=document.getElementById('cmt'),btn=document.getElementById('cmtadd');if(!ta)return;
-  const add=()=>{const t=ta.value.trim();if(!t){ta.focus();return}const now=new Date(),pad=x=>String(x).padStart(2,'0');
+let cmtCur=[];
+const cmtWhere=()=>{const el=document.getElementById('cmtwhere');if(el)el.textContent='오늘 공부한 느낌, 어려웠던 문제, 하고 싶은 말을 자유롭게 남겨 보세요. '+(notes.mode==='remote'?'남긴 글은 게시판에 올라가서, 로그인하면 어느 기기에서나 볼 수 있어요.':'남긴 글은 이 기기에 저장돼요.')};
+function cmtDraw(){const box=document.getElementById('cmts');if(!box)return;const a=cmtCur;
+  box.innerHTML=a.length?(a.length>1?'<div style="display:flex;justify-content:flex-end"><button class="send" id="sendall">전체 아빠에게 보내기</button></div>':'')+a.map(c=>`<div class="cmt"><div class="cmt-t">${esc(c.t)}</div><div class="meta"><span>${c.w?`<b>${esc(c.w)}</b> · `:''}${esc(c.d)}</span><span class="acts"><button class="send" data-send="${esc(c.id)}">아빠에게 보내기</button><button class="lnk" data-del="${esc(c.id)}">삭제</button></span></div></div>`).join(''):'<p class="note">아직 남긴 글이 없어요.</p>';
+  box.querySelectorAll('[data-send]').forEach(b=>b.onclick=()=>{const c=cmtCur.find(c=>c.id===b.dataset.send);if(c)sendDad(cmtText([c]),1)});
+  const all=document.getElementById('sendall');if(all)all.onclick=()=>{const a=cmtCur.slice().reverse();sendDad(cmtText(a),a.length)};
+  box.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(!b.dataset.armed){b.dataset.armed='1';b.textContent='한 번 더 누르면 삭제돼요';setTimeout(()=>{if(b.isConnected&&!b.disabled){delete b.dataset.armed;b.textContent='삭제'}},4000);return}
+    b.disabled=true;b.textContent='지우는 중…';try{cmtCur=await notes.change(a=>a.filter(c=>c.id!==b.dataset.del),'delete note');cmtSt('');cmtDraw()}catch(e){b.disabled=false;b.textContent='삭제';cmtSt('지우지 못했어요. 인터넷 연결을 확인하고 다시 해 주세요.')}})}
+async function cmtList(){const box=document.getElementById('cmts');if(!box)return;box.innerHTML='<p class="note">게시글을 불러오는 중…</p>';
+  try{cmtCur=await notes.list()}catch(e){cmtCur=[];box.innerHTML='<p class="note">게시판을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.</p>';return}
+  if(document.getElementById('cmts')===box){cmtWhere();cmtDraw()}}
+function cmtInit(){const ta=document.getElementById('cmt'),btn=document.getElementById('cmtadd'),who=document.getElementById('cmtw');if(!ta)return;
+  try{who.value=localStorage.getItem('psatsat.who')||'리아'}catch(e){}
+  who.onchange=()=>{try{localStorage.setItem('psatsat.who',who.value)}catch(e){}};
+  const add=async()=>{const t=ta.value.trim();if(!t){ta.focus();return}if(btn.disabled)return;const now=new Date(),pad=x=>String(x).padStart(2,'0');
     const d=`${now.getFullYear()}.${pad(now.getMonth()+1)}.${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
-    if(notes.set([{id:now.getTime().toString(36)+Math.random().toString(36).slice(2,6),t,d},...notes.get()])){ta.value='';cmtSt('남겼어요! 아빠에게 보내려면 아래 "아빠에게 보내기"를 눌러 주세요.');cmtList()}};
+    const it={id:now.getTime().toString(36)+Math.random().toString(36).slice(2,6),w:who.value,t,d};
+    btn.disabled=true;btn.textContent='올리는 중…';
+    try{cmtCur=await notes.change(a=>[it,...a],'add note');ta.value='';cmtSt(notes.mode==='remote'?'게시판에 올렸어요!':'남겼어요!');cmtWhere();cmtDraw()}
+    catch(e){cmtSt('올리지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요. 쓴 글은 그대로 있어요.')}
+    finally{btn.disabled=false;btn.textContent='남기기'}};
   btn.onclick=add;ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();add()}});cmtList()}
 
 /* ---------- Test ---------- */
